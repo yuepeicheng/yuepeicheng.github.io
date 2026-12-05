@@ -94,9 +94,12 @@ Insertion points for each of these are documented in `.kiro/specs/personal-site-
 
 command palette · keyboard shortcuts · static search · random discovery · interactive trajectory simulation · maths typesetting · Open Graph images
 
-## Before deploying
+## Deploying
 
-Search the repo for `TODO(peicheng)`. The blocking one is the domain:
+The repo is `yuepeicheng/yuepeicheng.github.io`, so GitHub Pages serves it at the root of `https://yuepeicheng.github.io/` and no `base` is needed. Every push to `main` builds and deploys through `.github/workflows/deploy.yml` (Astro's official action). Pages source is set to "GitHub Actions" in the repo settings.
 
-- `astro.config.mjs` — `site`, used for canonical URLs, Open Graph, and the sitemap
-- `public/robots.txt` — the `Sitemap:` host
+To move to a custom domain later:
+
+- `astro.config.mjs` — change `site`, used for canonical URLs, Open Graph, and the sitemap
+- `public/robots.txt` — change the `Sitemap:` host
+- add `public/CNAME` containing the domain, and point DNS at GitHub Pages

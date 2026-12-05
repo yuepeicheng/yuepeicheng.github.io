@@ -2,9 +2,10 @@
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig, fontProviders } from 'astro/config';
 
-// TODO(peicheng): replace with the real production domain before deploying.
-// This is used for canonical URLs, Open Graph tags and sitemap.xml.
-const SITE = 'https://peichengyue.com';
+// Used for canonical URLs, Open Graph tags and sitemap.xml.
+// TODO(peicheng): when a custom domain is set up, change this, update
+// public/robots.txt, and add public/CNAME.
+const SITE = 'https://yuepeicheng.github.io';
 
 /**
  * Sätteri hast plugin: Markdown links to other sites open in a new tab. Same

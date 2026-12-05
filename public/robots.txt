@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-
-# TODO(peicheng): update the host once the real domain is configured in
+# TODO(peicheng): update the host if a custom domain is configured in
 # astro.config.mjs.
-Sitemap: https://peichengyue.com/sitemap.xml
+Sitemap: https://yuepeicheng.github.io/sitemap.xml
