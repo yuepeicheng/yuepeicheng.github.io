@@ -3,35 +3,21 @@ import type { Project } from '../lib/projects';
 
 interface Props {
   project: Project;
-  /**
-   * Heading level for the project title. `/projects` nests rows directly under
-   * its `h1`, so `h2`; a list placed under a section heading would pass `3`.
-   * Passing it in keeps the document outline correct without the component
-   * having to guess where it is.
-   */
-  headingLevel?: 2 | 3;
-  /**
-   * Show the description under the title. On for the index; off wherever the
-   * list should stay scannable.
-   */
-  showDescription?: boolean;
 }
 
-const { project, headingLevel = 2, showDescription = false } = Astro.props;
+const { project } = Astro.props;
 const { title, tagline, description, year } = project.data;
-
-const Heading = `h${headingLevel}` as 'h2' | 'h3';
 ---
 
 <li class="project-row">
-  <Heading class="project-row__title">
-    <a href={`/projects/${project.id}`}>{title}</a>
-  </Heading>
+  <h2 class="project-row__title">
+    <a href={`/projects/${project.id}/`}>{title}</a>
+  </h2>
 
   <p class="project-row__tagline label">{tagline}</p>
   <p class="project-row__year label">{year}</p>
 
-  {showDescription && <p class="project-row__description">{description}</p>}
+  <p class="project-row__description">{description}</p>
 </li>
 
 <style>
@@ -55,7 +41,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   }
 
   .project-row + .project-row {
-    margin-top: var(--space-l);
+    margin-top: var(--space-xl);
   }
 
   .project-row__title {

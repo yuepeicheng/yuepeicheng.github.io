@@ -22,7 +22,6 @@ export const site = {
     'peicheng yue — computer science, machine learning, and mathematical modelling. selected projects and writing about the work.',
   /** Public contact address, used for mailto: links. */
   email: 'yuepeicheng2008@gmail.com',
-  locale: 'en',
   lang: 'en',
 } as const;
 
@@ -31,36 +30,30 @@ export interface NavItem {
   href: string;
 }
 
+/*
+  Internal hrefs end in a slash, matching `trailingSlash: 'always'` in
+  astro.config.mjs. GitHub Pages serves `/about/`, so `/about` costs a redirect.
+*/
 export const nav: readonly NavItem[] = [
-  { label: 'about', href: '/about' },
-  { label: 'experience', href: '/experience' },
-  { label: 'projects', href: '/projects' },
+  { label: 'about', href: '/about/' },
+  { label: 'experience', href: '/experience/' },
+  { label: 'projects', href: '/projects/' },
 ] as const;
 
-/**
- * External profiles.
- *
- * TODO(peicheng): add the email address. Any entry left as an empty string is
- * skipped at render time rather than shipped as a dead link.
- */
 export const profiles: readonly NavItem[] = [
   { label: 'github', href: 'https://github.com/yuepeicheng' },
   { label: 'linkedin', href: 'https://www.linkedin.com/in/peichengyue/' },
   { label: 'instagram', href: 'https://www.instagram.com/pcy.0707/' },
-  { label: 'email', href: '' }, // TODO: mailto:<address>
+  { label: 'email', href: `mailto:${site.email}` },
 ] as const;
-
-/** Only the profiles that have actually been filled in. */
-export const activeProfiles = profiles.filter((p) => p.href.length > 0);
 
 /**
  * True when `pathname` is the given route or a descendant of it.
- * Used for `aria-current`, so `/projects/foo` still marks `projects` as current.
+ * Used for `aria-current`, so `/projects/foo/` still marks `projects` as current.
  */
 export function isCurrent(pathname: string, href: string): boolean {
-  const path = pathname.replace(/\/+$/, '') || '/';
-  if (href === '/') return path === '/';
-  return path === href || path.startsWith(`${href}/`);
+  if (href === '/') return pathname === '/';
+  return pathname.startsWith(href);
 }
 
 /**

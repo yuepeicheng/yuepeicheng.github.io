@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { isoDate } from '../lib/format';
+import { getArt } from '../lib/art';
 import { getProjects } from '../lib/projects';
 import { nav } from '../lib/site';
 
@@ -35,17 +36,21 @@ export const GET: APIRoute = async ({ site }) => {
     throw new Error('`site` must be set in astro.config.mjs to generate a sitemap.');
   }
 
-  const projects = await getProjects();
+  const [projects, art] = await Promise.all([getProjects(), getArt()]);
 
   const entries: SitemapEntry[] = [
     { path: '/' },
     // The nav table is already the list of top-level routes; reusing it means a
     // new section can never be forgotten here.
     ...nav.map((item) => ({ path: item.href })),
+    // Linked from /about but deliberately left out of the nav.
+    { path: '/quotes/' },
+    { path: '/art/' },
     ...projects.map((project) => ({
-      path: `/projects/${project.id}`,
+      path: `/projects/${project.id}/`,
       lastmod: project.data.updated ? isoDate(project.data.updated) : undefined,
     })),
+    ...art.map((piece) => ({ path: `/art/${piece.id}/` })),
   ];
 
   const urls = entries

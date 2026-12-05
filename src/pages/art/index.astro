@@ -15,7 +15,7 @@ import { artTransitionName, getArt } from '../../lib/art';
 const art = await getArt();
 ---
 
-<BaseLayout title="art" description="drawings by peicheng yue.">
+<BaseLayout title="art">
   <PageTransitions />
 
   <div class="shell">
@@ -33,7 +33,7 @@ const art = await getArt();
         <ul class="gallery">
           {art.map((piece, i) => (
             <li class="gallery__item">
-              <a class="gallery__link" href={`/art/${piece.id}`}>
+              <a class="gallery__link" href={`/art/${piece.id}/`}>
                 <Image
                   class="gallery__image"
                   src={piece.data.image}

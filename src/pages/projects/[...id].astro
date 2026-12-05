@@ -105,7 +105,7 @@ const meta = [tagline, year, status].filter(Boolean).join(' · ');
             )
           }
           <p>
-            <a class="label article__back" href="/projects"
+            <a class="label article__back" href="/projects/"
               ><span aria-hidden="true">&larr;</span> all projects</a
             >
           </p>
@@ -143,9 +143,6 @@ const meta = [tagline, year, status].filter(Boolean).join(' · ');
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs) var(--space-l);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
   .article__link {
@@ -214,12 +211,6 @@ const meta = [tagline, year, status].filter(Boolean).join(' · ');
       align-self: start;
       max-width: 15rem;
       padding-left: var(--space-2xl);
-    }
-
-    .contents__list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
     }
 
     .contents__list li + li {

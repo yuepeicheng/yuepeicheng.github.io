@@ -142,18 +142,8 @@ hr {
    Focus
 
    Outlines are replaced, never removed. :focus-visible keeps the ring off
-   mouse clicks; the :focus fallback covers browsers without :focus-visible so a
-   keyboard user is never left without an indicator.
+   mouse clicks.
    ========================================================================== */
-
-:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-:focus:not(:focus-visible) {
-  outline: none;
-}
 
 :focus-visible {
   outline: 2px solid var(--accent);

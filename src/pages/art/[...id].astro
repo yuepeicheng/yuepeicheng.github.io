@@ -64,18 +64,18 @@ const hasNotes = Boolean(piece.body?.trim());
     }
 
     <nav class="piece__nav" aria-label="More drawings">
-      <a class="label piece__link" href="/art"><span aria-hidden="true">&larr;</span> all art</a>
+      <a class="label piece__link" href="/art/"><span aria-hidden="true">&larr;</span> all art</a>
       <span class="piece__step">
         {
           newer && (
-            <a class="label piece__link" href={`/art/${newer.id}`} rel="prev">
+            <a class="label piece__link" href={`/art/${newer.id}/`} rel="prev">
               newer
             </a>
           )
         }
         {
           older && (
-            <a class="label piece__link" href={`/art/${older.id}`} rel="next">
+            <a class="label piece__link" href={`/art/${older.id}/`} rel="next">
               older
             </a>
           )

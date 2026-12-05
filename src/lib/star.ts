@@ -104,7 +104,7 @@ function bounds(pts: Point[]) {
     maxX = Math.max(maxX, p.x);
     maxY = Math.max(maxY, p.y);
   }
-  return { width: maxX - minX, height: maxY - minY, minX, minY };
+  return { width: maxX - minX, height: maxY - minY };
 }
 
 function normalise(raw: Point[]): Point[] {
@@ -160,8 +160,7 @@ function pentagram(step: 2 | 3): Point[] {
     const a = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
     tips.push({ x: Math.cos(a) * 100, y: Math.sin(a) * 100 });
   }
-  const order = [0, 1, 2, 3, 4, 5].map((i) => tips[(i * step) % 5]);
-  return order;
+  return [0, 1, 2, 3, 4, 5].map((i) => tips[(i * step) % 5]);
 }
 
 // Clockwise and anticlockwise, since people draw it both ways.
@@ -192,8 +191,8 @@ function sharpTurns(pts: Point[]): number {
   return turns;
 }
 
-/** Score in 0–1 against the best-matching star template. Exported for tuning. */
-export function starScore(flat: readonly number[]): number {
+/** Score in 0–1 against the best-matching star template. */
+function starScore(flat: readonly number[]): number {
   const raw = toPoints(flat);
   if (raw.length < 10) return 0;
   const pts = normalise(raw);

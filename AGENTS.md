@@ -23,8 +23,4 @@ Consult these guides before working on related tasks:
 
 ## Project notes
 
-Read `docs/DEVELOPMENT.md` before making changes. It covers commands, adding content, code layout, design rules, and pre-deploy TODOs.
-
-## Project notes
-
-Read `docs/DEVELOPMENT.md` before making changes. It covers commands, adding content, code layout, design rules, and pre-deploy TODOs.
+Read `docs/DEVELOPMENT.md` before making changes. It covers commands, adding content, code layout, design rules, and deploying.

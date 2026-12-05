@@ -7,7 +7,8 @@ interface Role {
   location?: string;
   dates: string;
   summary: string;
-  points: string[];
+  /** Optional bullets under the summary. */
+  points?: string[];
 }
 
 /* Newest first. */
@@ -17,10 +18,7 @@ const experience: Role[] = [
     org: 'Waterloo Aerial Robotics Group',
     location: 'Waterloo',
     dates: 'sept 2026 – present',
-    summary:
-      'building software for autonomous drones',
-    points: [
-    ],
+    summary: 'building software for autonomous drones.',
   },
   {
     role: 'spatial data specialist',
@@ -28,16 +26,11 @@ const experience: Role[] = [
     location: 'Toronto',
     dates: 'jul 2026 – sept 2026',
     summary: 'data for training spatial and embodied AI models.',
-    points: [
-    ],
   },
 ];
 ---
 
-<BaseLayout
-  title="experience"
-  description="where peicheng yue has worked: autonomy software at WARG and spatial data for embodied AI."
->
+<BaseLayout title="experience">
   <div class="shell">
     <h1>experience</h1>
     <p class="lede">where i've worked.</p>
@@ -54,11 +47,13 @@ const experience: Role[] = [
             </p>
             <div class="role__body">
               <p class="role__summary">{item.summary}</p>
-              <ul class="role__points">
-                {item.points.map((point) => (
-                  <li>{point}</li>
-                ))}
-              </ul>
+              {item.points && item.points.length > 0 && (
+                <ul class="role__points">
+                  {item.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </li>
         ))
@@ -75,8 +70,6 @@ const experience: Role[] = [
 
   .roles {
     margin-top: var(--space-2xl);
-    padding: 0;
-    list-style: none;
   }
 
   /*
@@ -131,9 +124,11 @@ const experience: Role[] = [
     color: var(--text);
   }
 
+  /* Classed lists lose their bullets in global.css; this one wants them back. */
   .role__points {
     margin-top: var(--space-s);
     padding-left: 1.2em;
+    list-style: disc;
   }
 
   .role__points li + li {

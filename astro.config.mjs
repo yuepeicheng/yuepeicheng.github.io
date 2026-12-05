@@ -2,9 +2,8 @@
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig, fontProviders } from 'astro/config';
 
-// Used for canonical URLs, Open Graph tags and sitemap.xml.
-// TODO(peicheng): when a custom domain is set up, change this, update
-// public/robots.txt, and add public/CNAME.
+// Used for canonical URLs, Open Graph tags and sitemap.xml. Moving to a custom
+// domain: see "Deploying" in docs/DEVELOPMENT.md.
 const SITE = 'https://yuepeicheng.github.io';
 
 /**
@@ -27,6 +26,9 @@ const externalLinks = {
 
 export default defineConfig({
   site: SITE,
+  // GitHub Pages serves every page as a directory (`/about/`) and redirects
+  // `/about` to it, so URLs end in a slash everywhere.
+  trailingSlash: 'always',
 
   // Fonts are downloaded at build time and served from our own origin.
   // Astro generates metric-matched fallbacks automatically, so swapping in the

@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { linkAttrs, site } from '../lib/site';
 
 /*
-  TODO(peicheng): replace the placeholders with quotes you actually like.
   `source` is optional — a book, a person, a link, "unknown". If `href` is set,
   the source becomes a link.
 */
@@ -15,15 +14,12 @@ interface Quote {
 
 const quotes: Quote[] = [
   { text: 'If what you see is blue... then let it be blue, whether its an apple or a rabbit', source: 'Blue Period' },
-  { text: 'Give up on your dreams and die', source: 'Attack On Titan' },
-  { text: 'The world is cruel, yet also very beautiful', source: 'Attack On Titan' },
-  { text: 'The world is cruel, yet also very beautiful', source: 'Attack On Titan' },
 ];
 
 const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for your site')}`;
 ---
 
-<BaseLayout title="quotes" description="">
+<BaseLayout title="quotes">
   <div class="shell">
     <h1>quotes</h1>
 

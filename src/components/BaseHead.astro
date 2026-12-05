@@ -16,14 +16,13 @@ const { title, description = site.description, ogType = 'website' } = Astro.prop
 // throughout, including in the tab and in shared-link previews.
 const pageTitle = title ? `${title} — ${site.name}` : site.name;
 
-// Astro.site comes from `site` in astro.config.mjs. Trailing slashes are
-// normalised so canonical URLs and og:url never disagree with the sitemap.
-const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site).href;
+// Astro.site comes from `site` in astro.config.mjs. With `trailingSlash: 'always'`
+// the pathname already ends in a slash, matching the URL GitHub Pages serves.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="generator" content={Astro.generator} />
 
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
