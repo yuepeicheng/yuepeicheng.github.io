@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import PageTransitions from '../../components/PageTransitions.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { artTransitionName, getArt, type Artwork } from '../../lib/art';
+import { formatDate, isoDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const art = await getArt();
+  return art.map((piece, i) => ({
+    params: { id: piece.id },
+    props: {
+      piece,
+      // Gallery order: newer to the left, older to the right.
+      newer: art[i - 1] ?? null,
+      older: art[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  piece: Artwork;
+  newer: Artwork | null;
+  older: Artwork | null;
+}
+
+const { piece, newer, older } = Astro.props;
+const { title, image, alt, date, medium } = piece.data;
+const { Content } = await render(piece);
+const hasNotes = Boolean(piece.body?.trim());
+---
+
+<BaseLayout title={title} description={alt}>
+  <PageTransitions />
+
+  <article class="shell">
+    <figure class="piece">
+      {/* Same transition name as the thumbnail, so the browser morphs one into the other. */}
+      <Image
+        class="piece__image"
+        src={image}
+        alt={alt}
+        widths={[720, 1080, 1440, 2000]}
+        sizes="(min-width: 44rem) 44rem, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        style={`view-transition-name: ${artTransitionName(piece.id)}; view-transition-class: art`}
+      />
+      <figcaption class="piece__caption">
+        <h1 class="piece__title">{title}</h1>
+        <p class="label">
+          <time datetime={isoDate(date)}>{formatDate(date)}</time>{medium ? ` · ${medium}` : ''}
+        </p>
+      </figcaption>
+    </figure>
+
+    {
+      hasNotes && (
+        <div class="prose piece__notes">
+          <Content />
+        </div>
+      )
+    }
+
+    <nav class="piece__nav" aria-label="More drawings">
+      <a class="label piece__link" href="/art"><span aria-hidden="true">&larr;</span> all art</a>
+      <span class="piece__step">
+        {
+          newer && (
+            <a class="label piece__link" href={`/art/${newer.id}`} rel="prev">
+              newer
+            </a>
+          )
+        }
+        {
+          older && (
+            <a class="label piece__link" href={`/art/${older.id}`} rel="next">
+              older
+            </a>
+          )
+        }
+      </span>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .piece__image {
+    display: block;
+    /* Tall drawings fit the screen instead of making you scroll to see them whole. */
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 78svh;
+    margin-inline: auto;
+    background-color: var(--bg-subtle);
+  }
+
+  .piece__caption {
+    margin-top: var(--space-l);
+  }
+
+  .piece__title {
+    font-size: var(--step-3);
+  }
+
+  .piece__caption .label {
+    margin-top: var(--space-2xs);
+  }
+
+  .piece__notes {
+    margin-top: var(--space-xl);
+  }
+
+  .piece__nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-l);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--rule);
+  }
+
+  .piece__step {
+    display: flex;
+    gap: var(--space-l);
+  }
+
+  .piece__link {
+    border-bottom-color: transparent;
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .piece__link:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+</style>

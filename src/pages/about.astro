@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { activeProfiles, linkAttrs } from '../lib/site';
+---
+
+<BaseLayout
+  title="about"
+>
+  <div class="shell">
+    <h1>about</h1>
+
+    <div class="prose about__body">
+      <p>I'm from Toronto and currently study CS at the University of Waterloo with an interest in ML, CV, and autonomy</p>
+      <p>Right now I write autonomy software for drones at <a href="/experience">WARG</a> and am building <a href="/veil">veil</a>.</p>
+      
+    </div>
+
+    <section class="section" aria-labelledby="more">
+      <h2 class="label" id="more">more</h2>
+      <div class="prose">
+        <p>I play badminton. My goal is to make the Waterloo varsity team eventually. I also <a href="/art">draw</a> albeit a lot less nowadays. I've also been trying to read more and collect <a href="/quotes">quotes</a>.</p>
+      </div>
+    </section>
+
+    {
+      activeProfiles.length > 0 && (
+        <section class="section" aria-labelledby="elsewhere">
+          <h2 class="label" id="elsewhere">
+            elsewhere
+          </h2>
+          <ul class="elsewhere">
+            {activeProfiles.map((profile) => (
+              <li>
+                <a href={profile.href} {...linkAttrs(profile.href)}>{profile.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .about__body {
+    margin-top: var(--space-l);
+  }
+
+  .elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

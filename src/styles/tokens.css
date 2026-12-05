@@ -1,0 +1,141 @@
+/*
+  Design tokens. The single source of truth for colour, type, space and layout.
+  Nothing else in the codebase should contain a raw colour or a magic pixel value.
+
+  Theme resolution, in priority order:
+    1. :root[data-theme='dark' | 'light']   — an explicit choice, set by ThemeInit
+    2. prefers-color-scheme                 — the OS preference
+    3. light                                — the default
+
+  The `:not([data-theme='light'])` guard on the media query is what lets an
+  explicit light choice win over a dark OS. It also means the correct theme is
+  applied with JavaScript disabled.
+*/
+
+:root {
+  /* ---- Type ---- */
+  /* --font-sans / --font-mono are injected by Astro's Fonts API and already
+     include generated metric-matched fallbacks. The inner var() fallbacks keep
+     the site legible if the font config is ever removed. */
+  --font-family-sans: var(--font-sans, ui-sans-serif), sans-serif;
+  --font-family-mono: var(--font-mono, ui-monospace), monospace;
+
+  --step--1: 0.8125rem; /* 13px — metadata, mono labels */
+  --step-0: 1rem; /* 16px — body */
+  --step-1: 1.0625rem; /* 17px — long-form prose */
+  --step-2: 1.1875rem; /* 19px — h3 */
+  --step-3: 1.4375rem; /* 23px — h2 */
+  --step-4: clamp(1.75rem, 1.5rem + 1.1vw, 2.125rem); /* h1 */
+
+  --leading-tight: 1.2;
+  --leading-ui: 1.55;
+  --leading-prose: 1.72;
+
+  --tracking-label: 0.06em;
+
+  /* ---- Space ---- */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Vertical distance between top-level page sections. Tightens on small
+     screens, where the viewport edge already provides separation. */
+  --space-section: var(--space-2xl);
+
+  /* ---- Layout ----
+     One column width for the whole site: header, footer, index lists and prose
+     all share it, so every left edge on every page lines up exactly. At 704px
+     the prose measure lands around 74 characters, which is inside the
+     comfortable range for reading. */
+  --measure: 44rem; /* 704px */
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+
+  /* ---- Motion ---- */
+  --duration: 120ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /*
+    ---- Colour: light ----
+
+    Paper rather than screen white: an off-white beige with a warm near-black on
+    top, closer to a printed page than to #fff. Every neutral carries the same
+    yellow-warm hue so the page reads as one material and not as white with a
+    tint laid over it.
+
+    Two text levels only. A third, fainter level was tried and dropped: at a
+    contrast ratio that passes WCAG AA it sits within a hair of --text-muted, so
+    it bought no visible hierarchy while inviting sub-AA metadata. Hierarchy
+    comes from position, size and family instead.
+
+    Measured against --bg: text 13.8:1, muted 5.37:1, accent 5.93:1.
+  */
+  color-scheme: light;
+
+  --bg: #f2ece1;
+  --bg-subtle: #e9e2d4;
+  --text: #22201b;
+  --text-muted: #665f53;
+  --rule: #e0d8c8;
+  --rule-strong: #b3aa96;
+  --accent: #8a4728;
+  --selection: #e3dac4;
+
+  /* Whiteboard palette (homepage only). Ink is --text and follows the theme. */
+  --draw-red: #b23a2e;
+  --draw-blue: #2f5d9e;
+  --draw-green: #3d7a4a;
+  --draw-yellow: #d9a521;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --space-section: var(--space-3xl);
+  }
+}
+
+/* ---- Colour: dark ---- */
+
+/* Measured against --bg: text 15.2:1, muted 7.35:1, accent 6.99:1. */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --bg: #121211;
+    --bg-subtle: #1b1b19;
+    --text: #eae7e0;
+    --text-muted: #a5a29a;
+    --rule: #2a2926;
+    --rule-strong: #4d4a44;
+    --accent: #cf9066;
+    --selection: #2f2c26;
+
+    --draw-red: #e0705f;
+    --draw-blue: #6f9be0;
+    --draw-green: #78b386;
+    --draw-yellow: #e6c15a;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #121211;
+  --bg-subtle: #1b1b19;
+  --text: #eae7e0;
+  --text-muted: #a5a29a;
+  --rule: #2a2926;
+  --rule-strong: #4d4a44;
+  --accent: #cf9066;
+  --selection: #2f2c26;
+
+  --draw-red: #e0705f;
+  --draw-blue: #6f9be0;
+  --draw-green: #78b386;
+  --draw-yellow: #e6c15a;
+}

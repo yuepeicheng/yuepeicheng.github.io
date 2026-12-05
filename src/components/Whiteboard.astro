@@ -1,0 +1,786 @@
+---
+/**
+ * The homepage whiteboard.
+ *
+ * A full-viewport canvas sits behind the landing content, so anywhere that
+ * isn't a link can be drawn on. The tools live in a panel that stays folded
+ * into a single button in the bottom-right corner until it's asked for.
+ *
+ * Strokes are kept as vectors rather than pixels. That's what makes undo,
+ * resizing and theme changes cheap: each is just "redraw the list". Colours
+ * are stored by name and resolved from tokens at draw time, so ink drawn in the
+ * light theme turns light when the page goes dark.
+ *
+ * Drawings persist in localStorage, so a sketch survives a trip to /about and
+ * back.
+ */
+
+const tools = [
+  { id: 'pen', label: 'pen', d: 'M11.5 2.5l2 2L5 13l-2.7.7L3 11z' },
+  { id: 'marker', label: 'marker', d: 'M10 2.5l3.5 3.5-6 6H4v-3.5z M4 12.5L2.5 14' },
+  { id: 'highlighter', label: 'highlighter', d: 'M10 2l4 4-6.5 6.5h-4v-4z M2 14.5h6' },
+  { id: 'eraser', label: 'eraser', d: 'M9 2.5l4.5 4.5-6 6H4.5L2.5 11z M6 5.5l4.5 4.5 M8 13h6' },
+] as const;
+
+const colours = [
+  { id: 'ink', label: 'ink', token: '--text' },
+  { id: 'accent', label: 'rust', token: '--accent' },
+  { id: 'red', label: 'red', token: '--draw-red' },
+  { id: 'blue', label: 'blue', token: '--draw-blue' },
+  { id: 'green', label: 'green', token: '--draw-green' },
+  { id: 'yellow', label: 'yellow', token: '--draw-yellow' },
+] as const;
+
+const sizes = [
+  { id: 2, label: 'thin', r: 1.5 },
+  { id: 4, label: 'medium', r: 2.5 },
+  { id: 8, label: 'thick', r: 3.75 },
+] as const;
+---
+
+<canvas class="board" data-board aria-hidden="true"></canvas>
+
+{/* A margin note, opposite the tools. Draw a one-stroke star to find /art. */}
+<p class="label board-hint">p.s. try to draw a star</p>
+
+<div class="drawkit">
+  <div
+    class="drawkit__panel"
+    id="drawkit-panel"
+    role="group"
+    aria-label="drawing tools"
+    data-panel
+    hidden
+  >
+    <div class="drawkit__group" role="group" aria-label="brush">
+      {
+        tools.map((tool) => (
+          <button
+            type="button"
+            class="drawkit__btn"
+            data-tool={tool.id}
+            aria-pressed={tool.id === 'pen' ? 'true' : 'false'}
+            title={tool.label}
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={tool.d} />
+            </svg>
+            <span class="visually-hidden">{tool.label}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="drawkit__group" role="group" aria-label="colour">
+      {
+        colours.map((colour) => (
+          <button
+            type="button"
+            class="drawkit__btn"
+            data-colour={colour.id}
+            aria-pressed={colour.id === 'ink' ? 'true' : 'false'}
+            title={colour.label}
+          >
+            <span class="drawkit__swatch" style={`background-color: var(${colour.token})`} />
+            <span class="visually-hidden">{colour.label}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="drawkit__group" role="group" aria-label="size">
+      {
+        sizes.map((size) => (
+          <button
+            type="button"
+            class="drawkit__btn"
+            data-size={size.id}
+            aria-pressed={size.id === 4 ? 'true' : 'false'}
+            title={size.label}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <circle cx="8" cy="8" r={size.r} fill="currentColor" />
+            </svg>
+            <span class="visually-hidden">{size.label}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="drawkit__group">
+      <button type="button" class="drawkit__btn" data-action="undo" title="undo (⌘/ctrl + z)">
+        <svg
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 3.5L2 6.5l3 3 M2 6.5h7.5a3.5 3.5 0 0 1 0 7H7" />
+        </svg>
+        <span class="visually-hidden">undo</span>
+      </button>
+      <button type="button" class="drawkit__btn" data-action="clear" title="clear the board">
+        <svg
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 4.5h10 M6.5 4.5V3h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5" />
+        </svg>
+        <span class="visually-hidden">clear</span>
+      </button>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="drawkit__toggle"
+    aria-expanded="false"
+    aria-controls="drawkit-panel"
+    title="drawing tools"
+    data-toggle
+  >
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.25"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M1.5 11c2-4 3.5-6 4.5-5s-2 5-.5 5.5 3.5-4 5-4-1 4 .5 4 2-1 3.5-2.5" />
+    </svg>
+    <span class="visually-hidden">drawing tools</span>
+  </button>
+</div>
+
+<style>
+  /*
+    Fixed and full-viewport, painted above the page background but below the
+    landing content (which sits at z-index 1 and lets pointer events through
+    everywhere except its links).
+  */
+  .board {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    /* Without this, touch drags scroll or zoom the page instead of drawing. */
+    touch-action: none;
+    /*
+      A small pen, the same shape as the pen tool's icon, so the page says
+      "draw here" before anyone opens the tools. The hotspot is the nib.
+      Cursor images can't read custom properties, so the ink and paper colours
+      are inlined per theme below. Crosshair is the fallback.
+    */
+    --pen-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 16 16' fill='%23f2ece1' stroke='%2322201b' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.5 2.5l2 2L5 13l-2.7.7L3 11z'/%3E%3Cpath d='M10 4l2 2' fill='none'/%3E%3C/svg%3E")
+      3 21;
+    cursor: var(--pen-cursor), crosshair;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .board {
+      --pen-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 16 16' fill='%23121211' stroke='%23eae7e0' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.5 2.5l2 2L5 13l-2.7.7L3 11z'/%3E%3Cpath d='M10 4l2 2' fill='none'/%3E%3C/svg%3E")
+        3 21;
+    }
+  }
+
+  :global(:root[data-theme='dark']) .board {
+    --pen-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 16 16' fill='%23121211' stroke='%23eae7e0' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.5 2.5l2 2L5 13l-2.7.7L3 11z'/%3E%3Cpath d='M10 4l2 2' fill='none'/%3E%3C/svg%3E")
+      3 21;
+  }
+
+  .board[data-tool='eraser'] {
+    cursor: cell;
+  }
+
+  /*
+    Bottom-left, mirroring the tools in the bottom-right and sitting on the
+    same line as them. Faint, and it arrives after the rest of the landing so
+    it reads as an afterthought, which is what a p.s. is.
+  */
+  .board-hint {
+    position: fixed;
+    left: var(--gutter);
+    bottom: var(--space-l);
+    z-index: 1;
+    /* Matches the 2.5rem toggle so the two share a centre line. */
+    line-height: 2.5rem;
+    opacity: 0.6;
+    /* Drawing across it should still draw. */
+    pointer-events: none;
+    user-select: none;
+    /*
+      `backwards` rather than `both`: once the fade-in ends the animation lets
+      go of opacity, so the reveal below can still fade it out.
+    */
+    animation: board-hint-in 600ms var(--ease) 900ms backwards;
+  }
+
+  @keyframes board-hint-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /*
+    The reveal, once a star is recognised: the star lifts off the board in the
+    accent colour, the other strokes dim, and the rest of the page fades. The
+    star then flies into the heading on /art (see PageTransitions.astro).
+  */
+  :global(:root[data-starred]) .board {
+    pointer-events: none;
+  }
+
+  /*
+    The recognised star, lifted off the canvas into its own element so it can
+    carry a view-transition-name and fly into the heading on /art. It swells
+    and brightens for a moment first, so the recognition registers.
+  */
+  :global(.lifted-star) {
+    position: fixed;
+    z-index: 3;
+    overflow: visible;
+    color: var(--accent);
+    pointer-events: none;
+    view-transition-name: star;
+    animation: star-lift 560ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  @keyframes star-lift {
+    from {
+      transform: scale(1);
+      filter: drop-shadow(0 0 0 transparent);
+    }
+    to {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 6px var(--accent));
+    }
+  }
+
+  :global(:root[data-starred] .landing),
+  :global(:root[data-starred] .bare-toggle),
+  :global(:root[data-starred]) .drawkit,
+  :global(:root[data-starred]) .board-hint {
+    opacity: 0;
+    transition: opacity 500ms var(--ease);
+    pointer-events: none;
+  }
+
+  .drawkit {
+    position: fixed;
+    right: var(--gutter);
+    bottom: var(--space-l);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .drawkit__panel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-xs) var(--space-m);
+    max-width: calc(100vw - 2 * var(--gutter) - 3rem);
+    padding: var(--space-2xs) var(--space-xs);
+    background-color: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    animation: drawkit-in var(--duration) var(--ease) both;
+  }
+
+  /* `display: flex` above would otherwise override the hidden attribute. */
+  .drawkit__panel[hidden] {
+    display: none;
+  }
+
+  @keyframes drawkit-in {
+    from {
+      opacity: 0;
+      transform: translateX(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .drawkit__group {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .drawkit__btn,
+  .drawkit__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color var(--duration) var(--ease),
+      background-color var(--duration) var(--ease);
+  }
+
+  .drawkit__btn:hover,
+  .drawkit__toggle:hover,
+  .drawkit__toggle[aria-expanded='true'] {
+    color: var(--text);
+  }
+
+  .drawkit__btn[aria-pressed='true'] {
+    color: var(--text);
+    background-color: var(--bg-subtle);
+  }
+
+  .drawkit__toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .drawkit__swatch {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+  }
+
+  /* The ring sits outside the swatch so the colour itself stays readable. */
+  .drawkit__btn[aria-pressed='true'] .drawkit__swatch {
+    box-shadow:
+      0 0 0 2px var(--bg-subtle),
+      0 0 0 3px var(--rule-strong);
+  }
+</style>
+
+<script>
+  import { isStar } from '../lib/star';
+
+  /** Where a recognised star takes you. */
+  const STAR_PAGE = '/art';
+
+  type Tool = 'pen' | 'marker' | 'highlighter' | 'eraser';
+
+  interface Stroke {
+    tool: Tool;
+    colour: string;
+    size: number;
+    /** Flat [x0, y0, x1, y1, …] in CSS pixels, relative to the viewport. */
+    points: number[];
+  }
+
+  type UndoEntry = { kind: 'stroke' } | { kind: 'clear'; strokes: Stroke[] };
+
+  const STORAGE_KEY = 'whiteboard';
+
+  const TOKENS: Record<string, string> = {
+    ink: '--text',
+    accent: '--accent',
+    red: '--draw-red',
+    blue: '--draw-blue',
+    green: '--draw-green',
+    yellow: '--draw-yellow',
+  };
+
+  /** Line width per tool, as a multiple of the chosen size. */
+  const WIDTH: Record<Tool, number> = { pen: 1, marker: 2.5, highlighter: 5, eraser: 5 };
+
+  const TOOLS = new Set<Tool>(['pen', 'marker', 'highlighter', 'eraser']);
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-board]');
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx) {
+    // Finished strokes are baked onto an offscreen layer, so a frame during a
+    // drag costs one image copy plus the live stroke, not a full redraw.
+    const layer = document.createElement('canvas');
+    const lctx = layer.getContext('2d')!;
+
+    let dpr = 1;
+    let strokes: Stroke[] = load();
+    const undoStack: UndoEntry[] = [];
+    let current: Stroke | null = null;
+    let activePointer: number | null = null;
+    let frame = 0;
+
+    let tool: Tool = 'pen';
+    let colour = 'ink';
+    let size = 4;
+
+    let palette: Record<string, string> = {};
+
+    function readPalette() {
+      const style = getComputedStyle(document.documentElement);
+      palette = Object.fromEntries(
+        Object.entries(TOKENS).map(([id, token]) => [id, style.getPropertyValue(token).trim()]),
+      );
+    }
+
+    function drawStroke(target: CanvasRenderingContext2D, s: Stroke) {
+      const p = s.points;
+      if (p.length < 2) return;
+
+      target.save();
+      target.lineJoin = 'round';
+      target.lineCap = 'round';
+      target.lineWidth = s.size * WIDTH[s.tool];
+
+      if (s.tool === 'eraser') {
+        target.globalCompositeOperation = 'destination-out';
+        target.strokeStyle = '#000';
+      } else {
+        target.strokeStyle = palette[s.colour] || palette.ink;
+        // One path per stroke, so a highlighter doesn't darken where it crosses itself.
+        // Multiplied, so a caller can dim a stroke by lowering alpha first.
+        if (s.tool === 'highlighter') target.globalAlpha *= 0.35;
+      }
+
+      target.beginPath();
+      target.moveTo(p[0], p[1]);
+
+      if (p.length === 2) {
+        // A click with no drag: a zero-length segment with a round cap is a dot.
+        target.lineTo(p[0] + 0.01, p[1]);
+      } else {
+        // Curve through the midpoints between samples, which smooths out the
+        // corners that raw pointer samples would leave.
+        for (let i = 2; i < p.length - 2; i += 2) {
+          target.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+        }
+        target.lineTo(p[p.length - 2], p[p.length - 1]);
+      }
+
+      target.stroke();
+      target.restore();
+    }
+
+    function render() {
+      frame = 0;
+      ctx!.setTransform(1, 0, 0, 1, 0, 0);
+      ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
+      ctx!.drawImage(layer, 0, 0);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (current) drawStroke(ctx!, current);
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(render);
+    }
+
+    /** Set during the star reveal: that stroke is lifted into an SVG, the rest dimmed. */
+    let spotlight: Stroke | null = null;
+
+    function rebuild() {
+      lctx.setTransform(1, 0, 0, 1, 0, 0);
+      lctx.clearRect(0, 0, layer.width, layer.height);
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const s of strokes) {
+        if (!spotlight) {
+          drawStroke(lctx, s);
+        } else if (s === spotlight) {
+          // Drawn by the lifted SVG instead; painting it here too would leave a
+          // ghost behind on the canvas as the star flies away.
+          continue;
+        } else {
+          lctx.save();
+          lctx.globalAlpha = 0.15;
+          drawStroke(lctx, s);
+          lctx.restore();
+        }
+      }
+      render();
+    }
+
+    function resize() {
+      // Capped at 2: a 3x backing store quadruples memory for no visible gain here.
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(window.innerWidth * dpr);
+      const h = Math.round(window.innerHeight * dpr);
+      for (const c of [canvas!, layer]) {
+        c.width = w;
+        c.height = h;
+      }
+      rebuild();
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(strokes));
+      } catch {
+        /* storage full or blocked: the drawing still works, it just won't persist */
+      }
+    }
+
+    function load(): Stroke[] {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        // Storage is outside our control, so keep only well-formed strokes.
+        return raw.filter(
+          (s): s is Stroke =>
+            s &&
+            TOOLS.has(s.tool) &&
+            typeof s.colour === 'string' &&
+            s.colour in TOKENS &&
+            typeof s.size === 'number' &&
+            Array.isArray(s.points) &&
+            s.points.every((n: unknown) => typeof n === 'number' && Number.isFinite(n)),
+        );
+      } catch {
+        return [];
+      }
+    }
+
+    const round = (n: number) => Math.round(n * 10) / 10;
+
+    function addPoint(x: number, y: number) {
+      const p = current!.points;
+      const dx = x - p[p.length - 2];
+      const dy = y - p[p.length - 1];
+      // Skip sub-pixel jitter; it bloats storage and roughens the curve.
+      if (dx * dx + dy * dy >= 1) p.push(round(x), round(y));
+    }
+
+    function commit() {
+      if (!current) return;
+      const finished = current;
+      strokes.push(finished);
+      undoStack.push({ kind: 'stroke' });
+      drawStroke(lctx, finished);
+      current = null;
+      activePointer = null;
+      render();
+      save();
+
+      if (finished.tool !== 'eraser' && isStar(finished.points)) revealStar(finished);
+    }
+
+    let revealed = false;
+    let lifted: SVGSVGElement | null = null;
+
+    /** The same smoothed path drawStroke() paints, as SVG path data. */
+    function pathData(p: number[], ox: number, oy: number): string {
+      const f = (n: number) => n.toFixed(1);
+      let d = `M${f(p[0] - ox)} ${f(p[1] - oy)}`;
+      for (let i = 2; i < p.length - 2; i += 2) {
+        d += `Q${f(p[i] - ox)} ${f(p[i + 1] - oy)} ${f((p[i] + p[i + 2]) / 2 - ox)} ${f((p[i + 1] + p[i + 3]) / 2 - oy)}`;
+      }
+      return `${d}L${f(p[p.length - 2] - ox)} ${f(p[p.length - 1] - oy)}`;
+    }
+
+    /**
+     * Move the star off the canvas into a fixed SVG at exactly the same spot.
+     * Its box is square so it morphs into the square ★ on /art without
+     * stretching.
+     */
+    function liftStar(star: Stroke) {
+      const p = star.points;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (let i = 0; i < p.length; i += 2) {
+        minX = Math.min(minX, p[i]);
+        maxX = Math.max(maxX, p[i]);
+        minY = Math.min(minY, p[i + 1]);
+        maxY = Math.max(maxY, p[i + 1]);
+      }
+      const width = star.size * WIDTH[star.tool === 'highlighter' ? 'marker' : star.tool];
+      const side = Math.max(maxX - minX, maxY - minY) + width;
+      const left = (minX + maxX) / 2 - side / 2;
+      const top = (minY + maxY) / 2 - side / 2;
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'lifted-star');
+      svg.setAttribute('viewBox', `0 0 ${side} ${side}`);
+      svg.setAttribute('aria-hidden', 'true');
+      Object.assign(svg.style, { left: `${left}px`, top: `${top}px`, width: `${side}px`, height: `${side}px` });
+
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', pathData(p, left, top));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', String(width));
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      svg.append(path);
+
+      document.body.append(svg);
+      lifted = svg;
+    }
+
+    function revealStar(star: Stroke) {
+      if (revealed) return;
+      revealed = true;
+      spotlight = star;
+      liftStar(star);
+      rebuild();
+      document.documentElement.dataset.starred = '';
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Long enough for the swell to land, short enough to feel like a response.
+      setTimeout(() => window.location.assign(STAR_PAGE), reduced ? 200 : 620);
+    }
+
+    // Coming back with the browser's back button can restore this page from
+    // the bfcache mid-reveal; reset it so the board is usable again.
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      revealed = false;
+      spotlight = null;
+      lifted?.remove();
+      lifted = null;
+      rebuild();
+      delete document.documentElement.dataset.starred;
+    });
+
+    function undo() {
+      const entry = undoStack.pop();
+      if (entry?.kind === 'clear') strokes = entry.strokes;
+      // With no entry (e.g. after a reload), still let undo peel strokes off.
+      else if (strokes.length) strokes.pop();
+      else return;
+      rebuild();
+      save();
+    }
+
+    function clear() {
+      if (!strokes.length) return;
+      undoStack.push({ kind: 'clear', strokes });
+      strokes = [];
+      rebuild();
+      save();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (activePointer !== null || !e.isPrimary) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      canvas.setPointerCapture(e.pointerId);
+      activePointer = e.pointerId;
+      current = { tool, colour, size, points: [round(e.clientX), round(e.clientY)] };
+      schedule();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointer || !current) return;
+      // Coalesced events recover the samples the browser merged between frames.
+      const samples = e.getCoalescedEvents?.() ?? [e];
+      for (const s of samples.length ? samples : [e]) addPoint(s.clientX, s.clientY);
+      schedule();
+    });
+
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+      canvas.addEventListener(type, (e) => {
+        if (e.pointerId === activePointer) commit();
+      });
+    }
+
+    // Redraw when the theme changes, so named colours pick up the new tokens.
+    const onTheme = () => {
+      readPalette();
+      rebuild();
+    };
+    new MutationObserver(onTheme).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+      }
+    });
+
+    readPalette();
+    resize();
+
+    /* ---- Panel ---- */
+
+    const toggle = document.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const panel = document.querySelector<HTMLElement>('[data-panel]')!;
+
+    function setOpen(open: boolean) {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    /** Mark one button in a group as pressed, and the rest as not. */
+    function press(attr: string, value: string) {
+      panel.querySelectorAll<HTMLButtonElement>(`[${attr}]`).forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value));
+      });
+    }
+
+    function setTool(next: Tool) {
+      tool = next;
+      canvas!.dataset.tool = next;
+      press('data-tool', next);
+    }
+
+    panel.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest<HTMLButtonElement>('button');
+      if (!button) return;
+
+      const { tool: t, colour: c, size: s, action } = button.dataset;
+      if (t && TOOLS.has(t as Tool)) setTool(t as Tool);
+      if (c && c in TOKENS) {
+        colour = c;
+        press('data-colour', c);
+        // Picking a colour while erasing means you want to draw again.
+        if (tool === 'eraser') setTool('pen');
+      }
+      if (s) {
+        size = Number(s);
+        press('data-size', s);
+      }
+      if (action === 'undo') undo();
+      if (action === 'clear') clear();
+    });
+  }
+</script>

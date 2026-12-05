@@ -1,0 +1,90 @@
+---
+/**
+ * Cross-document view transitions, for the pages that include this component.
+ *
+ * Both sides of a navigation must opt in for a transition to run, so only the
+ * homepage and the art pages include it. Elsewhere, navigation stays an
+ * ordinary page load. Browsers without support (or with reduced motion on)
+ * simply navigate.
+ *
+ * Named elements morph between pages:
+ *   star            the star drawn on the whiteboard → the ★ beside "art"
+ *   art-<id>        a thumbnail in the gallery ↔ the same drawing, full size
+ *   site-header     held still between art pages, so only the content moves
+ *
+ * Everything else crossfades: the old page fades out fast, the new page fades
+ * in with a few pixels of rise, slightly after, so the two never muddy together.
+ */
+---
+
+<style is:global>
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: pt-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: pt-in 420ms cubic-bezier(0.2, 0, 0, 1) 90ms both;
+  }
+
+  @keyframes pt-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pt-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  /*
+    The star flies from wherever it was drawn to its place in the heading. A
+    longer, decelerating curve, so it reads as travelling rather than snapping.
+    The drawn stroke and the ★ crossfade over the first half of the flight.
+  */
+  ::view-transition-group(star) {
+    animation-duration: 820ms;
+    animation-timing-function: cubic-bezier(0.3, 0, 0, 1);
+  }
+
+  ::view-transition-old(star),
+  ::view-transition-new(star) {
+    height: 100%;
+    object-fit: contain;
+    animation-duration: 420ms;
+    animation-timing-function: ease-out;
+  }
+
+  /* Drawings morph between thumbnail and full view. */
+  ::view-transition-group(.art) {
+    animation-duration: 460ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  ::view-transition-old(.art),
+  ::view-transition-new(.art) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 460ms;
+  }
+
+  /* Above the root crossfade, so a morphing drawing is never faded under it. */
+  ::view-transition-group(.art),
+  ::view-transition-group(star) {
+    z-index: 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+</style>

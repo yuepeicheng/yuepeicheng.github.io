@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import PageTransitions from '../../components/PageTransitions.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { artTransitionName, getArt } from '../../lib/art';
+
+/*
+  The gallery. Reached by drawing a star on the homepage whiteboard, so it is
+  deliberately not in `nav`. The star you drew flies into the ★ beside the
+  heading (see PageTransitions.astro).
+
+  Adding a drawing: see src/content/art/_template.md.
+*/
+
+const art = await getArt();
+---
+
+<BaseLayout title="art" description="drawings by peicheng yue.">
+  <PageTransitions />
+
+  <div class="shell">
+    <h1 class="art__title">
+      art<svg class="art__star" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 2.2l2.86 6.42 6.99.73-5.22 4.7 1.46 6.88L12 17.4l-6.09 3.53 1.46-6.88-5.22-4.7 6.99-.73z"
+          fill="currentColor"></path>
+      </svg>
+    </h1>
+    <p class="lede">things i've drawn.</p>
+
+    {
+      art.length > 0 ? (
+        <ul class="gallery">
+          {art.map((piece, i) => (
+            <li class="gallery__item">
+              <a class="gallery__link" href={`/art/${piece.id}`}>
+                <Image
+                  class="gallery__image"
+                  src={piece.data.image}
+                  alt={piece.data.alt}
+                  widths={[360, 720, 1080]}
+                  sizes="(min-width: 44rem) 21rem, (min-width: 30rem) 45vw, 90vw"
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  style={`view-transition-name: ${artTransitionName(piece.id)}; view-transition-class: art`}
+                />
+                <span class="label gallery__caption">{piece.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="lede empty">nothing hung up yet.</p>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .art__title {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+  }
+
+  /* Square, so the drawn star lands in it without stretching. */
+  .art__star {
+    width: 0.62em;
+    height: 0.62em;
+    color: var(--accent);
+    view-transition-name: star;
+  }
+
+  .lede {
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+  }
+
+  /*
+    Masonry by columns: drawings keep their own proportions and pack without
+    cropping. Reading order runs down each column, which is fine for a gallery
+    sorted only loosely by date.
+  */
+  .gallery {
+    columns: 2 13rem;
+    column-gap: var(--space-l);
+    margin-top: var(--space-2xl);
+  }
+
+  .gallery__item {
+    break-inside: avoid;
+    margin-bottom: var(--space-l);
+  }
+
+  .gallery__link {
+    display: block;
+    border-bottom: 0;
+  }
+
+  .gallery__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    background-color: var(--bg-subtle);
+    transition: opacity var(--duration) var(--ease);
+  }
+
+  .gallery__caption {
+    display: block;
+    margin-top: var(--space-xs);
+    transition: color var(--duration) var(--ease);
+  }
+
+  .gallery__link:hover .gallery__image {
+    opacity: 0.88;
+  }
+
+  .gallery__link:hover .gallery__caption,
+  .gallery__link:focus-visible .gallery__caption {
+    color: var(--text);
+  }
+</style>

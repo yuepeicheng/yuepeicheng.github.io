@@ -1,0 +1,46 @@
+---
+import { Font } from 'astro:assets';
+import { site } from '../lib/site';
+
+interface Props {
+  /** Page title. Omit on the landing page to use the bare site name. */
+  title?: string;
+  description?: string;
+  /** `article` for project case studies, `website` otherwise. */
+  ogType?: 'website' | 'article';
+}
+
+const { title, description = site.description, ogType = 'website' } = Astro.props;
+
+// `about — peicheng yue` on subpages, bare name on the landing page. Lowercase
+// throughout, including in the tab and in shared-link previews.
+const pageTitle = title ? `${title} — ${site.name}` : site.name;
+
+// Astro.site comes from `site` in astro.config.mjs. Trailing slashes are
+// normalised so canonical URLs and og:url never disagree with the sitemap.
+const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site).href;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content={site.name} />
+<meta name="twitter:card" content="summary" />
+
+<link rel="sitemap" href="/sitemap.xml" />
+
+{/* Self-hosted, downloaded at build time. Only the body face is preloaded. */}
+<Font cssVariable="--font-sans" preload />
+<Font cssVariable="--font-mono" />

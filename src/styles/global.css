@@ -1,0 +1,419 @@
+@import './tokens.css';
+
+/* ==========================================================================
+   Reset — only what's actually needed.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+ul[class],
+ol[class] {
+  list-style: none;
+  padding: 0;
+}
+
+/* ==========================================================================
+   Base elements
+   ========================================================================== */
+
+html {
+  /* Anchored headings should not land flush against the viewport edge. */
+  scroll-padding-top: var(--space-xl);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-family-sans);
+  font-size: var(--step-0);
+  font-weight: 400;
+  line-height: var(--leading-ui);
+  /* Slightly tighter than Inter's default; it reads calmer at small sizes. */
+  letter-spacing: -0.003em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--step-4);
+}
+h2 {
+  font-size: var(--step-3);
+}
+h3 {
+  font-size: var(--step-2);
+}
+h4,
+h5,
+h6 {
+  font-size: var(--step-0);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/*
+  Links are a hairline rule that darkens on hover, rather than a colour change.
+  Understated, and the hover reads as responsive without anything moving.
+*/
+a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  transition: border-color var(--duration) var(--ease);
+}
+
+a:hover {
+  border-bottom-color: var(--rule-strong);
+}
+
+strong {
+  font-weight: 500;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-family-mono);
+  font-size: var(--step--1);
+  font-variant-ligatures: none;
+}
+
+hr {
+  height: 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+::selection {
+  background-color: var(--selection);
+  color: var(--text);
+}
+
+/* ==========================================================================
+   Focus
+
+   Outlines are replaced, never removed. :focus-visible keeps the ring off
+   mouse clicks; the :focus fallback covers browsers without :focus-visible so a
+   keyboard user is never left without an indicator.
+   ========================================================================== */
+
+:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Links get a tighter offset so the ring hugs the text rather than the row. */
+a:focus-visible {
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+  Theme-conditional content. `.t-dark` is shown while the light theme is active
+  (it describes the action: go dark) and `.t-light` while dark is active.
+
+  `display: none` rather than a visual-only hide, so the inactive copy is also
+  excluded from the accessible name computation. That's what lets the theme
+  button carry a correct, dynamic accessible name with no JavaScript.
+
+  Cascade order mirrors tokens.css: light default, then the media query, then
+  the explicit choice last so it wins on equal specificity.
+*/
+.t-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .t-dark {
+    display: none;
+  }
+  :root:not([data-theme='light']) .t-light {
+    display: block;
+  }
+}
+
+:root[data-theme='dark'] .t-dark {
+  display: none;
+}
+:root[data-theme='dark'] .t-light {
+  display: block;
+}
+
+/* The centred column. One width, used by header, main and footer alike. */
+.shell {
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+/*
+  Small mono label. Used for section headings, years and tags — the metadata
+  register of the site. Lowercase rather than uppercase: it matches the nav and
+  keeps the personal tone.
+*/
+.label {
+  font-family: var(--font-family-mono);
+  font-size: var(--step--1);
+  font-weight: 400;
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-ui);
+  color: var(--text-muted);
+}
+
+/* Top-level page sections, separated by a hairline rather than by ornament. */
+.section {
+  margin-top: var(--space-section);
+  padding-top: var(--space-l);
+  border-top: 1px solid var(--rule);
+}
+
+.section > * + * {
+  margin-top: var(--space-l);
+}
+
+/* ==========================================================================
+   Prose — Markdown-rendered long-form content.
+
+   Uses the owl selector for flow spacing so authors never have to think about
+   which element comes next, with em-based margins so spacing scales with the
+   local font size.
+   ========================================================================== */
+
+.prose {
+  font-size: var(--step-0);
+  line-height: var(--leading-prose);
+  color: var(--text);
+}
+
+@media (min-width: 40rem) {
+  .prose {
+    font-size: var(--step-1);
+  }
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose > h2 {
+  margin-top: 2.6em;
+  /* A hairline above each section gives structure with no ornament. */
+  padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+}
+
+.prose > h3 {
+  margin-top: 2em;
+}
+
+.prose > h2 + *,
+.prose > h3 + * {
+  margin-top: 0.8em;
+}
+
+.prose > h2:first-child,
+.prose > h3:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.prose a {
+  border-bottom-color: var(--rule-strong);
+}
+
+.prose a:hover {
+  border-bottom-color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  padding-left: 1.2em;
+  border-left: 1px solid var(--rule-strong);
+  color: var(--text-muted);
+}
+
+.prose :not(pre) > code {
+  padding: 0.15em 0.35em;
+  background-color: var(--bg-subtle);
+  /* Mono runs optically larger than sans at the same size. */
+  font-size: 0.875em;
+}
+
+.prose pre {
+  margin-top: 1.6em;
+  margin-bottom: 1.6em;
+  padding: var(--space-m) var(--space-l);
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  /* Shiki sets its own background; ours shows through the border only. */
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.prose hr {
+  margin-top: 2.4em;
+  margin-bottom: 2.4em;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step-0);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-xs) var(--space-s);
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+
+.prose th {
+  font-weight: 500;
+}
+
+.prose td:first-child,
+.prose th:first-child {
+  padding-left: 0;
+}
+
+.prose figure figcaption {
+  margin-top: var(--space-xs);
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+
+/* Anchored headings inside prose need the same scroll padding as the document. */
+.prose :is(h2, h3, h4)[id] {
+  scroll-margin-top: var(--space-xl);
+}
+
+/* ==========================================================================
+   Shiki
+
+   Dual themes emit --shiki-light / --shiki-dark. The default is light, so only
+   the dark cases need overriding — and they must follow our theme attribute,
+   not just prefers-color-scheme. Astro's class is .astro-code, not .shiki.
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+}
+
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}

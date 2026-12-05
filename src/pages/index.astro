@@ -1,17 +1,150 @@
 ---
+import PageTransitions from '../components/PageTransitions.astro';
+import Whiteboard from '../components/Whiteboard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { nav, site } from '../lib/site';
 
+/*
+  The landing page.
+
+  It is a door, not a room: the wordmark, and the shortest possible list of ways
+  in. Everything that used to live here — the introduction, what I'm working on
+  now, selected projects — moved to the pages that already own that material, so
+  nothing on the site is stated twice.
+
+  Rendered `bare`, so there is no header duplicating these same links two lines
+  above them. Every other page carries the full chrome, and the brand in that
+  header comes back here.
+*/
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout description={site.description} bare>
+  <PageTransitions />
+  <Whiteboard />
+
+  <div class="landing shell">
+    <h1 class="landing__wordmark">
+      {site.name}<span class="landing__stop" aria-hidden="true">.</span>
+    </h1>
+
+    <nav class="landing__nav" aria-label="Primary">
+      <ul class="landing__list">
+        {
+          nav.map((item) => (
+            <li>
+              <a class="landing__link" href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  /* `margin: auto` inside the flex <main> centres the column on both axes. */
+  /*
+    Above the whiteboard canvas, but transparent to the pointer everywhere
+    except the links, so you can draw straight across the name.
+  */
+  .landing {
+    position: relative;
+    z-index: 1;
+    margin: auto;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .landing a {
+    pointer-events: auto;
+  }
+
+  /*
+    Larger than any other h1 on the site, because it is the only thing on the
+    page. Optical tracking correction: at this size Inter's default spacing
+    looks loose.
+  */
+  .landing__wordmark {
+    font-size: clamp(2.5rem, 11vw, 4.25rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  /* The one piece of colour on the page, on the one character that can carry it. */
+  .landing__stop {
+    color: var(--accent);
+  }
+
+  .landing__nav {
+    margin-top: clamp(var(--space-2xl), 12vh, var(--space-3xl));
+  }
+
+  .landing__list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /*
+    A column of quiet links that resolve on hover: muted to full contrast, with a
+    hairline arriving under the word.
+  */
+  .landing__link {
+    display: inline-block;
+    font-size: var(--step-2);
+    color: var(--text-muted);
+    border-bottom: 1px solid transparent;
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .landing__link:hover,
+  .landing__link:focus-visible {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  /*
+    A single settling motion on load: 4px of travel and a fade, staggered down
+    the page. Small enough to register as the page arriving rather than as an
+    animation. `both` fill mode matters — it's what makes the reduced-motion
+    override in global.css land on the finished state instead of on opacity 0.
+  */
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(0.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .landing__wordmark,
+  .landing__list li {
+    animation: settle 500ms var(--ease) both;
+  }
+
+  .landing__list li {
+    animation-delay: calc(180ms + var(--stagger, 0) * 70ms);
+  }
+
+  .landing__list li:nth-child(2) {
+    --stagger: 1;
+  }
+  .landing__list li:nth-child(3) {
+    --stagger: 2;
+  }
+  .landing__list li:nth-child(4) {
+    --stagger: 3;
+  }
+</style>

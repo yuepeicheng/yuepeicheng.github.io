@@ -1,0 +1,46 @@
+---
+import ProjectRow from '../../components/ProjectRow.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+---
+
+<BaseLayout
+  title="projects">
+  <div class="shell">
+    <h1>projects</h1>
+    <p class="lede">each one has a longer write-up.</p>
+
+    {
+      projects.length > 0 ? (
+        <ul class="project-list">
+          {projects.map((project) => (
+            <ProjectRow project={project} headingLevel={2} showDescription />
+          ))}
+        </ul>
+      ) : (
+        <p class="lede">nothing published yet.</p>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .lede {
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+  }
+
+  .project-list {
+    margin-top: var(--space-2xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Descriptions make each row taller, so rows need more air between them than
+     the component's default. */
+  .project-list :global(.project-row + .project-row) {
+    margin-top: var(--space-xl);
+  }
+</style>

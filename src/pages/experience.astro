@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Role {
+  role: string;
+  org: string;
+  location?: string;
+  dates: string;
+  summary: string;
+  points: string[];
+}
+
+/* Newest first. */
+const experience: Role[] = [
+  {
+    role: 'autonomy software developer',
+    org: 'Waterloo Aerial Robotics Group',
+    location: 'Waterloo',
+    dates: 'sept 2026 – present',
+    summary:
+      'building software for autonomous drones',
+    points: [
+    ],
+  },
+  {
+    role: 'spatial data specialist',
+    org: 'stealth startup',
+    location: 'Toronto',
+    dates: 'jul 2026 – sept 2026',
+    summary: 'data for training spatial and embodied AI models.',
+    points: [
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="experience"
+  description="where peicheng yue has worked: autonomy software at WARG and spatial data for embodied AI."
+>
+  <div class="shell">
+    <h1>experience</h1>
+    <p class="lede">where i've worked.</p>
+
+    <ul class="roles">
+      {
+        experience.map((item) => (
+          <li class="role">
+            <h2 class="role__title">{item.role}</h2>
+            <p class="role__dates label">{item.dates}</p>
+            <p class="role__org label">
+              {item.org}
+              {item.location && <span> · {item.location.toLowerCase()}</span>}
+            </p>
+            <div class="role__body">
+              <p class="role__summary">{item.summary}</p>
+              <ul class="role__points">
+                {item.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .lede {
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+  }
+
+  .roles {
+    margin-top: var(--space-2xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  /*
+    Same row grammar as ProjectRow: title and dates share a line, metadata sits
+    under it, then the description. On mobile the dates drop beside the org
+    instead of squeezing the title.
+  */
+  .role {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'title title'
+      'org dates'
+      'body body';
+    row-gap: var(--space-2xs);
+    column-gap: var(--space-l);
+  }
+
+  .role + .role {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Body-sized, like project titles: a list of roles, not a list of headlines. */
+  .role__title {
+    grid-area: title;
+    font-size: var(--step-0);
+    font-weight: 500;
+    line-height: var(--leading-ui);
+    letter-spacing: inherit;
+  }
+
+  .role__org {
+    grid-area: org;
+  }
+
+  .role__dates {
+    grid-area: dates;
+    justify-self: end;
+  }
+
+  .role__body {
+    grid-area: body;
+    max-width: 38rem;
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+    line-height: var(--leading-prose);
+  }
+
+  .role__summary {
+    color: var(--text);
+  }
+
+  .role__points {
+    margin-top: var(--space-s);
+    padding-left: 1.2em;
+  }
+
+  .role__points li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  @media (min-width: 40rem) {
+    .role {
+      grid-template-areas:
+        'title dates'
+        'org org'
+        'body body';
+    }
+
+    .role__dates {
+      padding-top: 0.1em;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { isCurrent, nav, site } from '../lib/site';
+
+const pathname = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="shell site-header__inner">
+    <a
+      class="brand"
+      href="/"
+      aria-current={isCurrent(pathname, '/') ? 'page' : undefined}>{site.brand}</a
+    >
+
+    <div class="site-header__end">
+      <nav aria-label="Primary">
+        <ul class="site-nav">
+          {
+            nav.map((item) => (
+              <li>
+                <a
+                  class="site-nav__link label"
+                  href={item.href}
+                  aria-current={isCurrent(pathname, item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      {/* Not inside <nav>: a theme control is not navigation. */}
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    padding-block: var(--space-l) var(--space-xl);
+    padding-inline: var(--gutter);
+    /* Holds the header still during page transitions (only where they're enabled; see PageTransitions). */
+    view-transition-name: site-header;
+  }
+
+  /*
+    Mobile is a genuine two-row rework rather than a squeeze: the brand gets its
+    own line so the nav links keep full-size tap targets.
+  */
+  .site-header__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .site-header__end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+  }
+
+  .brand {
+    align-self: flex-start;
+    font-weight: 500;
+    /* The name is not a link people need underlined; hover carries the affordance. */
+    border-bottom-color: transparent;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .brand:hover {
+    color: var(--text-muted);
+    border-bottom-color: transparent;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav__link {
+    /* Transparent by default so the hover and current states never shift layout. */
+    border-bottom: 1px solid transparent;
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .site-nav__link:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .site-nav__link[aria-current='page'] {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  @media (min-width: 40rem) {
+    .site-header {
+      padding-top: var(--space-xl);
+    }
+
+    .site-header__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xl);
+    }
+
+    .site-header__end {
+      justify-content: flex-end;
+    }
+  }
+</style>

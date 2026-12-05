@@ -1,0 +1,240 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, isoDate } from '../../lib/format';
+import { getProjects, type Project } from '../../lib/projects';
+import { linkAttrs } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, tagline, description, year, status, links, updated } = project.data;
+
+const { Content, headings } = await render(project);
+
+// Only top-level sections go in the contents rail; deeper headings would make it
+// longer than the thing it indexes.
+const sections = headings.filter((heading) => heading.depth === 2);
+
+// Built as a joined string rather than as separate elements: `compressHTML: 'jsx'`
+// strips whitespace between adjacent inline elements, so separators written in
+// markup would need explicit {" "} escapes to survive. `status` is optional, so
+// empty entries are dropped before joining to avoid a trailing separator.
+const meta = [tagline, year, status].filter(Boolean).join(' · ');
+---
+
+<BaseLayout title={title} description={description} ogType="article">
+  <article>
+    {/*
+      The title sits above the grid, not inside it, so the reading order is
+      h1 → metadata → contents → prose. Putting the rail first in the grid would
+      make a screen reader announce nine section links before the page title.
+    */}
+    <header class="shell article__header">
+      {/*
+        Links sit on the title's baseline rather than in a row of their own: the
+        repository is part of what the project *is*, and a reader looking for it
+        looks at the title first. They wrap under the title when there isn't room.
+      */}
+      <div class="article__title-row">
+        <h1>{title}</h1>
+
+        {
+          links.length > 0 && (
+            <ul class="article__links">
+              {links.map((link) => (
+                <li>
+                  <a class="label article__link" href={link.href} {...linkAttrs(link.href)}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <p class="label article__meta">{meta}</p>
+    </header>
+
+    <div class="article-grid">
+      {
+        /*
+          A contents rail, not a floating widget: it lives in the right margin at
+          wide viewports and is absent below that. No scroll-spy and no
+          JavaScript — highlighting the current section is not worth a scroll
+          listener. Because the grid's middle track is exactly --measure wide,
+          the prose column stays aligned with the header above it.
+        */
+        sections.length > 2 && (
+          <nav class="contents" aria-label="Contents">
+            <ol class="contents__list">
+              {sections.map((section) => (
+                <li>
+                  <a class="contents__link label" href={`#${section.slug}`}>
+                    {section.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+
+      <div class="shell article__body">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <footer class="article__footer">
+          {
+            updated && (
+              <p class="label article__updated">
+                last updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+              </p>
+            )
+          }
+          <p>
+            <a class="label article__back" href="/projects"
+              ><span aria-hidden="true">&larr;</span> all projects</a
+            >
+          </p>
+        </footer>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-grid {
+    display: grid;
+  }
+
+  .contents {
+    display: none;
+  }
+
+  .article__header > * + * {
+    margin-top: var(--space-s);
+  }
+
+  .article__meta {
+    color: var(--text-muted);
+  }
+
+  .article__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-l);
+  }
+
+  .article__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article__link {
+    border-bottom-color: var(--rule);
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .article__link:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .article__body {
+    margin-top: var(--space-2xl);
+  }
+
+  .article__footer {
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--rule);
+  }
+
+  .article__footer > * + * {
+    margin-top: var(--space-xs);
+  }
+
+  .article__updated,
+  .article__back {
+    color: var(--text-muted);
+  }
+
+  .article__back {
+    border-bottom-color: transparent;
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .article__back:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  /*
+    78rem is the point at which there is room for a rail beside a 44rem column
+    without crowding it. Hardcoded because @media cannot read a custom property.
+  */
+  @media (min-width: 78rem) {
+    .article-grid {
+      grid-template-columns: 1fr var(--measure) 1fr;
+    }
+
+    .article__body {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .contents {
+      display: block;
+      grid-column: 3;
+      grid-row: 1;
+      position: sticky;
+      top: var(--space-xl);
+      align-self: start;
+      max-width: 15rem;
+      padding-left: var(--space-2xl);
+    }
+
+    .contents__list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .contents__list li + li {
+      margin-top: var(--space-xs);
+    }
+
+    .contents__link {
+      display: block;
+      border-bottom: 0;
+      text-wrap: pretty;
+      transition: color var(--duration) var(--ease);
+    }
+
+    .contents__link:hover {
+      color: var(--text);
+    }
+  }
+</style>

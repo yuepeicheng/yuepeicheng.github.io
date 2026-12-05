@@ -1,0 +1,115 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import ThemeInit from '../components/ThemeInit.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { site } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  /**
+   * Drops the header and footer and lets the page own the whole viewport. Used
+   * by the landing page, which is itself the navigation, so a nav bar above it
+   * would just say everything twice.
+   */
+  bare?: boolean;
+}
+
+const { title, description, ogType, bare = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    {/* Must run before any body markup so the theme resolves before first paint. */}
+    <ThemeInit />
+    <BaseHead title={title} description={description} ogType={ogType} />
+  </head>
+
+  <body>
+    {/* Nothing to skip past on the landing page: the links are the content. */}
+    {!bare && <a class="skip-link" href="#main">skip to content</a>}
+
+    {
+      bare ? (
+        /* The theme control is the one piece of chrome the landing keeps. It sits
+           out at the corner so it stays available without joining the composition. */
+        <div class="bare-toggle">
+          <ThemeToggle />
+        </div>
+      ) : (
+        <SiteHeader />
+      )
+    }
+
+    {/*
+      <main> carries the gutter but no width. Content constrains itself with
+      `.shell`, which lets the case study place its contents rail in the margin
+      without a second layout component.
+    */}
+    <main id="main" class:list={['site-main', { 'site-main--bare': bare }]} tabindex="-1">
+      <slot />
+    </main>
+
+    {!bare && <SiteFooter />}
+
+    <style>
+      /*
+        Hidden until focused, then it appears in place rather than sliding in —
+        movement is the wrong signal for a wayfinding control.
+      */
+      .skip-link {
+        position: absolute;
+        top: var(--space-xs);
+        left: var(--space-xs);
+        z-index: 10;
+        padding: var(--space-xs) var(--space-s);
+        background-color: var(--bg);
+        border: 1px solid var(--rule-strong);
+        font-family: var(--font-family-mono);
+        font-size: var(--step--1);
+        transform: translateY(calc(-100% - var(--space-m)));
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .bare-toggle {
+        position: absolute;
+        top: var(--space-l);
+        right: var(--gutter);
+        z-index: 1;
+      }
+
+      .site-main {
+        padding-inline: var(--gutter);
+      }
+
+      /*
+        svh rather than vh so mobile browser chrome can't push the centred
+        composition into an unreachable overflow.
+      */
+      .site-main--bare {
+        display: flex;
+        min-height: 100svh;
+        padding-block: var(--space-3xl);
+      }
+
+      /*
+        tabindex="-1" makes the skip link reliably move focus, not just scroll.
+        The outline is suppressed here and only here: <main> is a non-interactive
+        container that never receives focus by tabbing, and a ring around the
+        whole content region reads as an error rather than as a position. Every
+        actual control keeps its focus ring.
+      */
+      .site-main:focus {
+        outline: none;
+      }
+    </style>
+  </body>
+</html>

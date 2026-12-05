@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { linkAttrs, site } from '../lib/site';
+
+/*
+  TODO(peicheng): replace the placeholders with quotes you actually like.
+  `source` is optional — a book, a person, a link, "unknown". If `href` is set,
+  the source becomes a link.
+*/
+interface Quote {
+  text: string;
+  source?: string;
+  href?: string;
+}
+
+const quotes: Quote[] = [
+  { text: 'If what you see is blue... then let it be blue, whether its an apple or a rabbit', source: 'Blue Period' },
+  { text: 'Give up on your dreams and die', source: 'Attack On Titan' },
+  { text: 'The world is cruel, yet also very beautiful', source: 'Attack On Titan' },
+  { text: 'The world is cruel, yet also very beautiful', source: 'Attack On Titan' },
+];
+
+const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for your site')}`;
+---
+
+<BaseLayout title="quotes" description="">
+  <div class="shell">
+    <h1>quotes</h1>
+
+    <div class="intro-row">
+      <div class="intro-main">
+        <p class="intro">words i like</p>
+        <button
+          class="note-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="quotes-note"
+          data-note-toggle>a note</button
+        >
+      </div>
+      <a
+        class="credit"
+        href="https://randyxchang.com/quotes/"
+        target="_blank"
+        rel="noopener noreferrer">inspired by</a
+      >
+    </div>
+
+    <p class="note" id="quotes-note" hidden>
+      i don't fully agree with all of these, and they don't always mean anything bigger<br />
+      i simply enjoy reading them, for one reason or another
+    </p>
+
+    <ul class="quotes">
+      {
+        quotes.map((quote) => (
+          <li class="quote">
+            <blockquote class="quote__text">
+              <p>{quote.text}</p>
+            </blockquote>
+            {quote.source && (
+              <p class="label quote__source">
+                {quote.href ? <a href={quote.href} {...linkAttrs(quote.href)}>{quote.source}</a> : quote.source}
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="label send">have a favourite? <a href={sendHref}>send it to me</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Intro on the left, credit pushed to the right edge, sharing a baseline. */
+  .intro-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-m);
+    margin-top: var(--space-s);
+  }
+
+  .intro-main {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+
+  .intro {
+    color: var(--text-muted);
+  }
+
+  /* Same quiet register as the credit, so the page looks unchanged until opened. */
+  .note-toggle {
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .note {
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+    line-height: var(--leading-prose);
+  }
+
+  /* Smaller and fainter than the intro: a footnote, not a subtitle. */
+  .note-toggle,
+  .credit {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    opacity: 0.7;
+    border-bottom-color: transparent;
+    transition:
+      opacity var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .note-toggle:hover,
+  .note-toggle[aria-expanded='true'],
+  .credit:hover {
+    opacity: 1;
+    border-bottom-color: var(--rule-strong);
+  }
+
+  /* Whitespace alone separates entries; no rules. */
+  .quotes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    margin-top: var(--space-2xl);
+  }
+
+  .quote__text {
+    font-size: var(--step-0);
+    line-height: var(--leading-prose);
+  }
+
+  .quote__source {
+    margin-top: var(--space-2xs);
+  }
+
+  .quote__source a {
+    border-bottom-color: transparent;
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .quote__source a:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  /* A sign-off under the list, in the same quiet register as the sources. */
+  .send {
+    margin-top: var(--space-3xl);
+  }
+
+  .send a {
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .send a:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-note-toggle]');
+  const note = document.getElementById('quotes-note');
+
+  toggle?.addEventListener('click', () => {
+    if (!note) return;
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    note.hidden = open;
+  });
+</script>

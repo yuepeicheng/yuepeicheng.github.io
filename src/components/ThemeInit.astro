@@ -1,0 +1,27 @@
+---
+/**
+ * Resolves an explicitly chosen theme before first paint.
+ *
+ * This must be `is:inline` and must sit in <head> above any body markup:
+ * Astro would otherwise bundle it as a deferred module, which runs *after*
+ * paint and produces exactly the flash we're avoiding.
+ *
+ * It only ever sets the attribute for an explicit choice. When no choice has
+ * been made the attribute stays absent and CSS resolves the theme from
+ * prefers-color-scheme, which is why the site is correctly themed with
+ * JavaScript disabled.
+ *
+ * localStorage access throws in some privacy modes, hence the try/catch.
+ */
+---
+
+<script is:inline>
+  try {
+    const stored = localStorage.getItem('theme');
+    if (stored === 'light' || stored === 'dark') {
+      document.documentElement.dataset.theme = stored;
+    }
+  } catch {
+    /* no persisted preference available; fall through to prefers-color-scheme */
+  }
+</script>

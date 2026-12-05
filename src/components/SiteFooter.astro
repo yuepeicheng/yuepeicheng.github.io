@@ -1,0 +1,30 @@
+---
+import { site } from '../lib/site';
+
+// Resolved at build time.
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="shell site-footer__inner">
+    <p class="label">&copy; {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-3xl);
+    padding-block: 0 var(--space-xl);
+    padding-inline: var(--gutter);
+  }
+
+  /*
+    The hairline sits on the inner column, not the footer, so it spans the text
+    measure rather than the full viewport — consistent with the section rules
+    elsewhere, and a quieter line.
+  */
+  .site-footer__inner {
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--rule);
+  }
+</style>
