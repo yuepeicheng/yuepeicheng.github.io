@@ -1,4 +1,6 @@
-# peicheng yue — personal site
+# development notes
+
+Working notes for maintaining this site: commands, how content is added, code layout, and design decisions.
 
 Astro, TypeScript, and CSS. No UI framework, no CSS framework, one runtime dependency.
 

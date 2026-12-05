@@ -20,3 +20,11 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+## Project notes
+
+Read `docs/DEVELOPMENT.md` before making changes. It covers commands, adding content, code layout, design rules, and pre-deploy TODOs.
+
+## Project notes
+
+Read `docs/DEVELOPMENT.md` before making changes. It covers commands, adding content, code layout, design rules, and pre-deploy TODOs.
