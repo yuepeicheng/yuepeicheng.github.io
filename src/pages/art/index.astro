@@ -2,17 +2,33 @@
 import { Image } from 'astro:assets';
 import PageTransitions from '../../components/PageTransitions.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { artTransitionName, getArt } from '../../lib/art';
+import { artHang, artMotion, getArt } from '../../lib/art';
 
 /*
   The gallery. Reached by drawing a star on the homepage whiteboard, so it is
   deliberately not in `nav`. The star you drew flies into the ★ beside the
   heading (see PageTransitions.astro).
 
-  Adding a drawing: see src/content/art/_template.md.
+  The page is the back of that whiteboard: each drawing is a print, taped up at its own
+  slight angle (from artHang, so it's stable across builds) and straightens
+  when you look at it. No captions and no click-through for now; the
+  per-drawing page is parked at art/_[...id].astro.
+
+  Adding a drawing: see src/content/art/_template.md. Its position on the wall
+  is the `order` field.
 */
 
 const art = await getArt();
+
+/*
+  Two explicit columns rather than CSS columns, so wall order reads across:
+  1 top left, 2 top right, 3 under 1, and so on. Each column stacks its own
+  pieces at their natural heights. On narrow screens the columns dissolve
+  and `order` restores 1, 2, 3… in a single column.
+*/
+const columns = [0, 1].map((side) =>
+  art.map((piece, i) => ({ piece, i })).filter(({ i }) => i % 2 === side),
+);
 ---
 
 <BaseLayout title="art">
@@ -30,24 +46,45 @@ const art = await getArt();
 
     {
       art.length > 0 ? (
-        <ul class="gallery">
-          {art.map((piece, i) => (
-            <li class="gallery__item">
-              <a class="gallery__link" href={`/art/${piece.id}/`}>
-                <Image
-                  class="gallery__image"
-                  src={piece.data.image}
-                  alt={piece.data.alt}
-                  widths={[360, 720, 1080]}
-                  sizes="(min-width: 44rem) 21rem, (min-width: 30rem) 45vw, 90vw"
-                  loading={i < 6 ? 'eager' : 'lazy'}
-                  style={`view-transition-name: ${artTransitionName(piece.id)}; view-transition-class: art`}
-                />
-                <span class="label gallery__caption">{piece.data.title}</span>
-              </a>
-            </li>
+        <div class="wall">
+          {columns.map((column) => (
+          <ul class="wall__column">
+          {column.map(({ piece, i }) => {
+            const { tilt, tape } = artHang(piece.id);
+            const motion = artMotion(piece);
+            return (
+              <li class="wall__item" style={`--tilt: ${tilt}deg; --tape-tilt: ${tape}deg; order: ${i}`}>
+                <figure class="pinned">
+                  {/*
+                    An animated piece is a <picture>: browsers that play
+                    animated AVIF and haven't asked for reduced motion get the
+                    animation; everyone else falls through to the still. No
+                    JavaScript involved.
+                  */}
+                  <picture>
+                    {motion && (
+                      <source
+                        type="image/avif"
+                        media="(prefers-reduced-motion: no-preference)"
+                        srcset={motion}
+                      />
+                    )}
+                    <Image
+                      class="pinned__image"
+                      src={piece.data.image}
+                      alt={piece.data.alt}
+                      widths={[360, 720, 1080]}
+                      sizes="(min-width: 44rem) 21rem, (min-width: 30rem) 45vw, 90vw"
+                      loading={i < 6 ? 'eager' : 'lazy'}
+                    />
+                  </picture>
+                </figure>
+              </li>
+            );
+          })}
+          </ul>
           ))}
-        </ul>
+        </div>
       ) : (
         <p class="lede empty">nothing hung up yet.</p>
       )
@@ -76,46 +113,101 @@ const art = await getArt();
   }
 
   /*
-    Masonry by columns: drawings keep their own proportions and pack without
-    cropping. Reading order runs down each column, which is fine for a gallery
-    sorted only loosely by date.
+    Narrow screens: one column. The two column lists step aside
+    (display: contents) so every piece is a direct flex child, and each
+    piece's inline `order` puts them back in wall order.
+    Wider: two side-by-side stacks. Drawings keep their own proportions and
+    nothing is cropped. Extra space between pieces leaves room for the tilt
+    and the tape poking out above each one.
   */
-  .gallery {
-    columns: 2 13rem;
-    column-gap: var(--space-l);
+  .wall {
+    display: flex;
+    flex-direction: column;
     margin-top: var(--space-2xl);
   }
 
-  .gallery__item {
-    break-inside: avoid;
-    margin-bottom: var(--space-l);
+  .wall__column {
+    display: contents;
   }
 
-  .gallery__link {
+  @media (min-width: 30rem) {
+    .wall {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--space-xl);
+    }
+
+    .wall__column {
+      display: block;
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .wall__item {
+    /* Tape sticks up above the paper; keep it clear of the piece above. */
+    padding-top: var(--space-s);
+    margin-bottom: var(--space-xl);
+  }
+
+  /*
+    The print: the drawing on a sheet of paper with an even margin. The paper
+    carries the shadow and the tape, as a real print would; the drawing itself
+    is just ink on it.
+  */
+  .pinned {
+    position: relative;
+    padding: var(--space-s);
+    background-color: var(--print-paper);
+    box-shadow: var(--pinned-shadow);
+    transform: rotate(var(--tilt));
+    transition: transform calc(var(--duration) * 2.5) var(--ease);
+  }
+
+  .pinned picture {
     display: block;
-    border-bottom: 0;
   }
 
-  .gallery__image {
+  .pinned__image {
     display: block;
     width: 100%;
     height: auto;
     background-color: var(--bg-subtle);
-    transition: opacity var(--duration) var(--ease);
   }
 
-  .gallery__caption {
-    display: block;
-    margin-top: var(--space-xs);
-    transition: color var(--duration) var(--ease);
+  /*
+    A strip of tape across the top edge, half on the paper and half on the
+    wall. Translucent so what's under it shows through, with torn ends cut by
+    the clip-path.
+  */
+  .pinned::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    width: 32%;
+    min-width: 4rem;
+    max-width: 6rem;
+    height: 1.375rem;
+    background-color: var(--tape);
+    box-shadow: inset 0 0 0 1px var(--tape-edge);
+    backdrop-filter: blur(1px);
+    transform: translate(-50%, -55%) rotate(var(--tape-tilt));
+    clip-path: polygon(
+      0% 8%, 3% 0%, 97% 0%, 100% 12%, 98% 30%, 100% 50%, 97% 70%, 100% 88%, 97% 100%,
+      3% 100%, 0% 90%, 2% 70%, 0% 50%, 3% 30%
+    );
   }
 
-  .gallery__link:hover .gallery__image {
-    opacity: 0.88;
+  /* Looking at a piece straightens it. */
+  .wall__item:hover .pinned {
+    transform: rotate(0deg);
   }
 
-  .gallery__link:hover .gallery__caption,
-  .gallery__link:focus-visible .gallery__caption {
-    color: var(--text);
+  @media (prefers-reduced-motion: reduce) {
+    .pinned {
+      transition: none;
+    }
   }
 </style>

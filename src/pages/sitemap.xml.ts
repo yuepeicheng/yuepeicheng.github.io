@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { isoDate } from '../lib/format';
-import { getArt } from '../lib/art';
 import { getProjects } from '../lib/projects';
 import { nav } from '../lib/site';
 
@@ -36,7 +35,7 @@ export const GET: APIRoute = async ({ site }) => {
     throw new Error('`site` must be set in astro.config.mjs to generate a sitemap.');
   }
 
-  const [projects, art] = await Promise.all([getProjects(), getArt()]);
+  const projects = await getProjects();
 
   const entries: SitemapEntry[] = [
     { path: '/' },
@@ -50,7 +49,8 @@ export const GET: APIRoute = async ({ site }) => {
       path: `/projects/${project.id}/`,
       lastmod: project.data.updated ? isoDate(project.data.updated) : undefined,
     })),
-    ...art.map((piece) => ({ path: `/art/${piece.id}/` })),
+    // Per-drawing pages are parked (src/pages/art/_[...id].astro). When they
+    // come back, add `getArt()` here and map each piece to `/art/${piece.id}/`.
   ];
 
   const urls = entries

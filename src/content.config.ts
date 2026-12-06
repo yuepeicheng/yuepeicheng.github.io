@@ -73,10 +73,25 @@ const art = defineCollection({
       image: image(),
       /** Describes the drawing for screen readers. Required: art without alt text is invisible to some visitors. */
       alt: z.string(),
-      /** Sorts the gallery, newest first. */
       date: z.coerce.date(),
+      /**
+       * Position on the wall: 1, 2, 3… Pieces fill left, right, left, right,
+       * so 1 is top left and 2 top right. Pieces without one go after, newest
+       * first.
+       */
+      order: z.number().int().positive().optional(),
       /** e.g. "procreate", "pencil", "gouache". Optional. */
       medium: z.string().optional(),
+      /**
+       * Optional animated version, e.g. `./mushroom.avif`, next to the Markdown
+       * file. Plays on the wall in place of `image`, which stays required: it's
+       * what reduced-motion visitors and older browsers see. Served as-is,
+       * because Astro's image pipeline would flatten it to one frame.
+       */
+      motion: z
+        .string()
+        .regex(/^\.\/[\w.-]+\.avif$/, 'motion must be a ./file.avif next to the Markdown file')
+        .optional(),
       draft: z.boolean().default(false),
     }),
 });

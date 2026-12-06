@@ -90,6 +90,14 @@
   --draw-blue: #2f5d9e;
   --draw-green: #3d7a4a;
   --draw-yellow: #d9a521;
+
+  /* Art wall (/art only): drawings printed on paper and taped up like they're
+     on the whiteboard. The print paper sits a step lighter than --bg, so the
+     eye goes page → paper → drawing instead of jumping straight to the art. */
+  --print-paper: #fbf8f1;
+  --tape: rgb(222 208 176 / 0.6);
+  --tape-edge: rgb(34 32 27 / 0.1);
+  --pinned-shadow: 0 1px 2px rgb(34 32 27 / 0.12), 0 10px 22px -10px rgb(34 32 27 / 0.38);
 }
 
 @media (min-width: 40rem) {
@@ -119,6 +127,11 @@
     --draw-blue: #6f9be0;
     --draw-green: #78b386;
     --draw-yellow: #e6c15a;
+
+    --print-paper: #262522;
+    --tape: rgb(234 231 224 / 0.2);
+    --tape-edge: rgb(234 231 224 / 0.06);
+    --pinned-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 26px -10px rgb(0 0 0 / 0.7);
   }
 }
 
@@ -138,4 +151,9 @@
   --draw-blue: #6f9be0;
   --draw-green: #78b386;
   --draw-yellow: #e6c15a;
+
+  --print-paper: #262522;
+  --tape: rgb(234 231 224 / 0.2);
+  --tape-edge: rgb(234 231 224 / 0.06);
+  --pinned-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 26px -10px rgb(0 0 0 / 0.7);
 }
