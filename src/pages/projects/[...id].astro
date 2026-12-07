@@ -22,30 +22,14 @@ const { title, tagline, description, year, status, links, updated } = project.da
 
 const { Content, headings } = await render(project);
 
-// Only top-level sections go in the contents rail; deeper headings would make it
-// longer than the thing it indexes.
 const sections = headings.filter((heading) => heading.depth === 2);
 
-// Built as a joined string rather than as separate elements: `compressHTML: 'jsx'`
-// strips whitespace between adjacent inline elements, so separators written in
-// markup would need explicit {" "} escapes to survive. `status` is optional, so
-// empty entries are dropped before joining to avoid a trailing separator.
 const meta = [tagline, year, status].filter(Boolean).join(' · ');
 ---
 
 <BaseLayout title={title} description={description} ogType="article">
   <article>
-    {/*
-      The title sits above the grid, not inside it, so the reading order is
-      h1 → metadata → contents → prose. Putting the rail first in the grid would
-      make a screen reader announce nine section links before the page title.
-    */}
     <header class="shell article__header">
-      {/*
-        Links sit on the title's baseline rather than in a row of their own: the
-        repository is part of what the project *is*, and a reader looking for it
-        looks at the title first. They wrap under the title when there isn't room.
-      */}
       <div class="article__title-row">
         <h1>{title}</h1>
 
@@ -69,13 +53,6 @@ const meta = [tagline, year, status].filter(Boolean).join(' · ');
 
     <div class="article-grid">
       {
-        /*
-          A contents rail, not a floating widget: it lives in the right margin at
-          wide viewports and is absent below that. No scroll-spy and no
-          JavaScript — highlighting the current section is not worth a scroll
-          listener. Because the grid's middle track is exactly --measure wide,
-          the prose column stays aligned with the header above it.
-        */
         sections.length > 2 && (
           <nav class="contents" aria-label="Contents">
             <ol class="contents__list">
@@ -188,10 +165,6 @@ const meta = [tagline, year, status].filter(Boolean).join(' · ');
     border-bottom-color: var(--rule-strong);
   }
 
-  /*
-    78rem is the point at which there is room for a rail beside a 44rem column
-    without crowding it. Hardcoded because @media cannot read a custom property.
-  */
   @media (min-width: 78rem) {
     .article-grid {
       grid-template-columns: 1fr var(--measure) 1fr;

@@ -1,13 +1,23 @@
 ---
-import { site } from '../lib/site';
+import { linkAttrs, profiles, site } from '../lib/site';
 
-// Resolved at build time.
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="shell site-footer__inner">
     <p class="label">&copy; {year} {site.name}</p>
+    <ul class="site-footer__links label" aria-label="Elsewhere">
+      {
+        profiles.map((profile) => (
+          <li>
+            <a href={profile.href} {...linkAttrs(profile.href)}>
+              {profile.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </footer>
 
@@ -18,13 +28,18 @@ const year = new Date().getFullYear();
     padding-inline: var(--gutter);
   }
 
-  /*
-    The hairline sits on the inner column, not the footer, so it spans the text
-    measure rather than the full viewport — consistent with the section rules
-    elsewhere, and a quieter line.
-  */
   .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-l);
     padding-top: var(--space-l);
     border-top: 1px solid var(--rule);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
   }
 </style>

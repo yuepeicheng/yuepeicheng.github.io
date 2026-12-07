@@ -32,7 +32,6 @@ const pathname = Astro.url.pathname;
         </ul>
       </nav>
 
-      {/* Not inside <nav>: a theme control is not navigation. */}
       <ThemeToggle />
     </div>
   </div>
@@ -42,14 +41,9 @@ const pathname = Astro.url.pathname;
   .site-header {
     padding-block: var(--space-l) var(--space-xl);
     padding-inline: var(--gutter);
-    /* Holds the header still during page transitions (only where they're enabled; see PageTransitions). */
     view-transition-name: site-header;
   }
 
-  /*
-    Mobile is a genuine two-row rework rather than a squeeze: the brand gets its
-    own line so the nav links keep full-size tap targets.
-  */
   .site-header__inner {
     display: flex;
     flex-direction: column;
@@ -66,7 +60,6 @@ const pathname = Astro.url.pathname;
   .brand {
     align-self: flex-start;
     font-weight: 500;
-    /* The name is not a link people need underlined; hover carries the affordance. */
     border-bottom-color: transparent;
     transition: color var(--duration) var(--ease);
   }
@@ -83,7 +76,6 @@ const pathname = Astro.url.pathname;
   }
 
   .site-nav__link {
-    /* Transparent by default so the hover and current states never shift layout. */
     border-bottom: 1px solid transparent;
     transition:
       color var(--duration) var(--ease),

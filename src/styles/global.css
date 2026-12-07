@@ -1,9 +1,5 @@
 @import './tokens.css';
 
-/* ==========================================================================
-   Reset — only what's actually needed.
-   ========================================================================== */
-
 *,
 *::before,
 *::after {
@@ -48,12 +44,7 @@ ol[class] {
   padding: 0;
 }
 
-/* ==========================================================================
-   Base elements
-   ========================================================================== */
-
 html {
-  /* Anchored headings should not land flush against the viewport edge. */
   scroll-padding-top: var(--space-xl);
 }
 
@@ -64,7 +55,6 @@ body {
   font-size: var(--step-0);
   font-weight: 400;
   line-height: var(--leading-ui);
-  /* Slightly tighter than Inter's default; it reads calmer at small sizes. */
   letter-spacing: -0.003em;
 }
 
@@ -99,10 +89,6 @@ p {
   text-wrap: pretty;
 }
 
-/*
-  Links are a hairline rule that darkens on hover, rather than a colour change.
-  Understated, and the hover reads as responsive without anything moving.
-*/
 a {
   color: inherit;
   text-decoration: none;
@@ -138,26 +124,14 @@ hr {
   color: var(--text);
 }
 
-/* ==========================================================================
-   Focus
-
-   Outlines are replaced, never removed. :focus-visible keeps the ring off
-   mouse clicks.
-   ========================================================================== */
-
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* Links get a tighter offset so the ring hugs the text rather than the row. */
 a:focus-visible {
   outline-offset: 2px;
 }
-
-/* ==========================================================================
-   Reduced motion
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -169,10 +143,6 @@ a:focus-visible {
     scroll-behavior: auto !important;
   }
 }
-
-/* ==========================================================================
-   Utilities
-   ========================================================================== */
 
 .visually-hidden {
   position: absolute;
@@ -186,17 +156,6 @@ a:focus-visible {
   border: 0;
 }
 
-/*
-  Theme-conditional content. `.t-dark` is shown while the light theme is active
-  (it describes the action: go dark) and `.t-light` while dark is active.
-
-  `display: none` rather than a visual-only hide, so the inactive copy is also
-  excluded from the accessible name computation. That's what lets the theme
-  button carry a correct, dynamic accessible name with no JavaScript.
-
-  Cascade order mirrors tokens.css: light default, then the media query, then
-  the explicit choice last so it wins on equal specificity.
-*/
 .t-light {
   display: none;
 }
@@ -217,18 +176,12 @@ a:focus-visible {
   display: block;
 }
 
-/* The centred column. One width, used by header, main and footer alike. */
 .shell {
   width: 100%;
   max-width: var(--measure);
   margin-inline: auto;
 }
 
-/*
-  Small mono label. Used for section headings, years and tags — the metadata
-  register of the site. Lowercase rather than uppercase: it matches the nav and
-  keeps the personal tone.
-*/
 .label {
   font-family: var(--font-family-mono);
   font-size: var(--step--1);
@@ -238,7 +191,6 @@ a:focus-visible {
   color: var(--text-muted);
 }
 
-/* Top-level page sections, separated by a hairline rather than by ornament. */
 .section {
   margin-top: var(--space-section);
   padding-top: var(--space-l);
@@ -248,14 +200,6 @@ a:focus-visible {
 .section > * + * {
   margin-top: var(--space-l);
 }
-
-/* ==========================================================================
-   Prose — Markdown-rendered long-form content.
-
-   Uses the owl selector for flow spacing so authors never have to think about
-   which element comes next, with em-based margins so spacing scales with the
-   local font size.
-   ========================================================================== */
 
 .prose {
   font-size: var(--step-0);
@@ -275,7 +219,6 @@ a:focus-visible {
 
 .prose > h2 {
   margin-top: 2.6em;
-  /* A hairline above each section gives structure with no ornament. */
   padding-top: 0.9em;
   border-top: 1px solid var(--rule);
 }
@@ -327,7 +270,6 @@ a:focus-visible {
 .prose :not(pre) > code {
   padding: 0.15em 0.35em;
   background-color: var(--bg-subtle);
-  /* Mono runs optically larger than sans at the same size. */
   font-size: 0.875em;
 }
 
@@ -337,7 +279,6 @@ a:focus-visible {
   padding: var(--space-m) var(--space-l);
   overflow-x: auto;
   border: 1px solid var(--rule);
-  /* Shiki sets its own background; ours shows through the border only. */
   line-height: 1.6;
   tab-size: 2;
 }
@@ -375,18 +316,9 @@ a:focus-visible {
   color: var(--text-muted);
 }
 
-/* Anchored headings inside prose need the same scroll padding as the document. */
 .prose :is(h2, h3, h4)[id] {
   scroll-margin-top: var(--space-xl);
 }
-
-/* ==========================================================================
-   Shiki
-
-   Dual themes emit --shiki-light / --shiki-dark. The default is light, so only
-   the dark cases need overriding — and they must follow our theme attribute,
-   not just prefers-color-scheme. Astro's class is .astro-code, not .shiki.
-   ========================================================================== */
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .astro-code,

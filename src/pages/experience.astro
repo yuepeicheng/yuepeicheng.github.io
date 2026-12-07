@@ -7,11 +7,9 @@ interface Role {
   location?: string;
   dates: string;
   summary: string;
-  /** Optional bullets under the summary. */
   points?: string[];
 }
 
-/* Newest first. */
 const experience: Role[] = [
   {
     role: 'autonomy software developer',
@@ -72,11 +70,6 @@ const experience: Role[] = [
     margin-top: var(--space-2xl);
   }
 
-  /*
-    Same row grammar as ProjectRow: title and dates share a line, metadata sits
-    under it, then the description. On mobile the dates drop beside the org
-    instead of squeezing the title.
-  */
   .role {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -94,7 +87,6 @@ const experience: Role[] = [
     border-top: 1px solid var(--rule);
   }
 
-  /* Body-sized, like project titles: a list of roles, not a list of headlines. */
   .role__title {
     grid-area: title;
     font-size: var(--step-0);
@@ -124,7 +116,6 @@ const experience: Role[] = [
     color: var(--text);
   }
 
-  /* Classed lists lose their bullets in global.css; this one wants them back. */
   .role__points {
     margin-top: var(--space-s);
     padding-left: 1.2em;

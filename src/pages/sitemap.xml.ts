@@ -3,24 +3,11 @@ import { isoDate } from '../lib/format';
 import { getProjects } from '../lib/projects';
 import { nav } from '../lib/site';
 
-/**
- * sitemap.xml, generated from the route table and the projects collection.
- *
- * Deliberately hand-rolled rather than using @astrojs/sitemap: the integration
- * pulls in two dependencies to emit a handful of URLs, and it can't source
- * `lastmod` from content. This stays at zero dependencies and uses each
- * project's `updated` date where one exists.
- *
- * This is also the pattern to copy for any future endpoint that iterates
- * collections — a search index, for instance.
- */
-
 interface SitemapEntry {
   path: string;
   lastmod?: string;
 }
 
-/** XML requires these five to be escaped in text content and attributes. */
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -39,18 +26,14 @@ export const GET: APIRoute = async ({ site }) => {
 
   const entries: SitemapEntry[] = [
     { path: '/' },
-    // The nav table is already the list of top-level routes; reusing it means a
-    // new section can never be forgotten here.
     ...nav.map((item) => ({ path: item.href })),
-    // Linked from /about but deliberately left out of the nav.
     { path: '/quotes/' },
     { path: '/art/' },
+    { path: '/bucket-list/' },
     ...projects.map((project) => ({
       path: `/projects/${project.id}/`,
       lastmod: project.data.updated ? isoDate(project.data.updated) : undefined,
     })),
-    // Per-drawing pages are parked (src/pages/art/_[...id].astro). When they
-    // come back, add `getArt()` here and map each piece to `/art/${piece.id}/`.
   ];
 
   const urls = entries

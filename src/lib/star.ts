@@ -1,19 +1,3 @@
-/**
- * Star detection for the homepage whiteboard.
- *
- * A trimmed-down $1 Unistroke Recognizer (Wobbrock, Wilson & Li, UIST 2007):
- * resample the stroke to a fixed number of points, rotate it so its first point
- * sits at a standard angle, squash it into a square, then measure the average
- * distance to a template. Because of the rotation step, it doesn't matter which
- * tip of the star you start from.
- *
- * On top of that score, a few cheap shape checks filter out scribbles that
- * happen to score well: the stroke must close, be big enough to be deliberate,
- * and turn sharply about ten times (five tips, five inner corners).
- *
- * https://depts.washington.edu/acelab/proj/dollar/index.html
- */
-
 interface Point {
   x: number;
   y: number;
@@ -26,11 +10,8 @@ const ANGLE_RANGE = Math.PI / 4;
 const ANGLE_PRECISION = Math.PI / 90;
 const PHI = 0.5 * (Math.sqrt(5) - 1);
 
-/** Minimum $1 score (0–1) to count as a star. */
 const MIN_SCORE = 0.8;
-/** Smallest bounding box side, in CSS px, so tiny wiggles never trigger. */
 const MIN_SIZE = 60;
-/** End must land within this fraction of the bounding-box diagonal of the start. */
 const MAX_GAP = 0.3;
 
 function toPoints(flat: readonly number[]): Point[] {
@@ -68,7 +49,6 @@ function resample(input: Point[], n: number): Point[] {
       acc += d;
     }
   }
-  // Floating-point rounding can leave the last point off.
   while (out.length < n) out.push({ ...pts[pts.length - 1] });
   return out.slice(0, n);
 }
@@ -126,7 +106,6 @@ function pathDistance(a: Point[], b: Point[]): number {
   return d / a.length;
 }
 
-/** Golden-section search for the rotation that best lines the two up. */
 function distanceAtBestAngle(pts: Point[], tpl: Point[]): number {
   let a = -ANGLE_RANGE;
   let b = ANGLE_RANGE;
@@ -153,7 +132,6 @@ function distanceAtBestAngle(pts: Point[], tpl: Point[]): number {
   return Math.min(f1, f2);
 }
 
-/** A one-stroke pentagram: every second tip of a pentagon, back to the start. */
 function pentagram(step: 2 | 3): Point[] {
   const tips: Point[] = [];
   for (let k = 0; k < 5; k++) {
@@ -163,10 +141,8 @@ function pentagram(step: 2 | 3): Point[] {
   return [0, 1, 2, 3, 4, 5].map((i) => tips[(i * step) % 5]);
 }
 
-// Clockwise and anticlockwise, since people draw it both ways.
 const TEMPLATES = [normalise(pentagram(2)), normalise(pentagram(3))];
 
-/** Count corners sharper than ~60° along a resampled stroke. */
 function sharpTurns(pts: Point[]): number {
   let turns = 0;
   let cooldown = 0;
@@ -184,14 +160,12 @@ function sharpTurns(pts: Point[]): number {
     if (turn > Math.PI) turn = 2 * Math.PI - turn;
     if (turn > Math.PI / 3) {
       turns++;
-      // One corner spans a couple of samples; don't count it twice.
       cooldown = 2;
     }
   }
   return turns;
 }
 
-/** Score in 0–1 against the best-matching star template. */
 function starScore(flat: readonly number[]): number {
   const raw = toPoints(flat);
   if (raw.length < 10) return 0;
@@ -200,7 +174,6 @@ function starScore(flat: readonly number[]): number {
   return 1 - best / HALF_DIAGONAL;
 }
 
-/** True when a stroke, as flat [x0, y0, x1, y1, …], looks like a five-point star. */
 export function isStar(flat: readonly number[]): boolean {
   const raw = toPoints(flat);
   if (raw.length < 10) return false;
@@ -211,8 +184,6 @@ export function isStar(flat: readonly number[]): boolean {
   const gap = dist(raw[0], raw[raw.length - 1]);
   if (gap > MAX_GAP * Math.hypot(b.width, b.height)) return false;
 
-  // Five tips are the sharp ones; inner corners of a hand-drawn star are often
-  // too soft to register, so allow a wide band.
   const turns = sharpTurns(resample(raw, N));
   if (turns < 4 || turns > 7) return false;
 

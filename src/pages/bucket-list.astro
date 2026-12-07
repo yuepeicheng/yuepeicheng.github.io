@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const items: string[] = [
+  'visit the moon',
+  'eat at as many michelin-starred restaurants as i can',
+  'write a fiction novel and have it taught at my highschool',
+];
+---
+
+<BaseLayout title="bucket list" description="bucket lists and life goals">
+  <div class="shell">
+    <h1>bucket list</h1>
+    <p class="intro">bucket list and life goals</p>
+
+    <div class="prose list">
+      <ul>
+        {items.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+  }
+
+  .list {
+    margin-top: var(--space-2xl);
+  }
+</style>

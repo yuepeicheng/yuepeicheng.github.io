@@ -22,3 +22,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local notes and editor/agent config, kept out of the public repo
+.kiro/
+.vscode/
+docs/
+AGENTS.md
+CLAUDE.md

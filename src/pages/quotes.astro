@@ -2,10 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { linkAttrs, site } from '../lib/site';
 
-/*
-  `source` is optional — a book, a person, a link, "unknown". If `href` is set,
-  the source becomes a link.
-*/
 interface Quote {
   text: string;
   source?: string;
@@ -70,7 +66,6 @@ const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for
 </BaseLayout>
 
 <style>
-  /* Intro on the left, credit pushed to the right edge, sharing a baseline. */
   .intro-row {
     display: flex;
     align-items: baseline;
@@ -89,7 +84,6 @@ const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for
     color: var(--text-muted);
   }
 
-  /* Same quiet register as the credit, so the page looks unchanged until opened. */
   .note-toggle {
     padding: 0;
     background: none;
@@ -105,7 +99,6 @@ const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for
     line-height: var(--leading-prose);
   }
 
-  /* Smaller and fainter than the intro: a footnote, not a subtitle. */
   .note-toggle,
   .credit {
     font-size: var(--step--1);
@@ -124,7 +117,6 @@ const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for
     border-bottom-color: var(--rule-strong);
   }
 
-  /* Whitespace alone separates entries; no rules. */
   .quotes {
     display: flex;
     flex-direction: column;
@@ -153,7 +145,6 @@ const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for
     border-bottom-color: var(--rule-strong);
   }
 
-  /* A sign-off under the list, in the same quiet register as the sources. */
   .send {
     margin-top: var(--space-3xl);
   }

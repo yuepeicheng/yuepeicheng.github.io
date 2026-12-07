@@ -1,20 +1,4 @@
 ---
-/**
- * The homepage whiteboard.
- *
- * A full-viewport canvas sits behind the landing content, so anywhere that
- * isn't a link can be drawn on. The tools live in a panel that stays folded
- * into a single button in the bottom-right corner until it's asked for.
- *
- * Strokes are kept as vectors rather than pixels. That's what makes undo,
- * resizing and theme changes cheap: each is just "redraw the list". Colours
- * are stored by name and resolved from tokens at draw time, so ink drawn in the
- * light theme turns light when the page goes dark.
- *
- * Drawings persist in localStorage, so a sketch survives a trip to /about and
- * back.
- */
-
 const tools = [
   { id: 'pen', label: 'pen', d: 'M11.5 2.5l2 2L5 13l-2.7.7L3 11z' },
   { id: 'marker', label: 'marker', d: 'M10 2.5l3.5 3.5-6 6H4v-3.5z M4 12.5L2.5 14' },
@@ -40,7 +24,6 @@ const sizes = [
 
 <canvas class="board" data-board aria-hidden="true"></canvas>
 
-{/* A margin note, opposite the tools. Draw a one-stroke star to find /art. */}
 <p class="label board-hint">p.s. try to draw a star</p>
 
 <div class="drawkit">
@@ -179,25 +162,13 @@ const sizes = [
 </div>
 
 <style>
-  /*
-    Fixed and full-viewport, painted above the page background but below the
-    landing content (which sits at z-index 1 and lets pointer events through
-    everywhere except its links).
-  */
   .board {
     position: fixed;
     inset: 0;
     z-index: 0;
     width: 100%;
     height: 100%;
-    /* Without this, touch drags scroll or zoom the page instead of drawing. */
     touch-action: none;
-    /*
-      A small pen, the same shape as the pen tool's icon, so the page says
-      "draw here" before anyone opens the tools. The hotspot is the nib.
-      Cursor images can't read custom properties, so the ink and paper colours
-      are inlined per theme below. Crosshair is the fallback.
-    */
     --pen-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 16 16' fill='%23f2ece1' stroke='%2322201b' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.5 2.5l2 2L5 13l-2.7.7L3 11z'/%3E%3Cpath d='M10 4l2 2' fill='none'/%3E%3C/svg%3E")
       3 21;
     cursor: var(--pen-cursor), crosshair;
@@ -219,26 +190,15 @@ const sizes = [
     cursor: cell;
   }
 
-  /*
-    Bottom-left, mirroring the tools in the bottom-right and sitting on the
-    same line as them. Faint, and it arrives after the rest of the landing so
-    it reads as an afterthought, which is what a p.s. is.
-  */
   .board-hint {
     position: fixed;
     left: var(--gutter);
     bottom: var(--space-l);
     z-index: 1;
-    /* Matches the 2.5rem toggle so the two share a centre line. */
     line-height: 2.5rem;
     opacity: 0.6;
-    /* Drawing across it should still draw. */
     pointer-events: none;
     user-select: none;
-    /*
-      `backwards` rather than `both`: once the fade-in ends the animation lets
-      go of opacity, so the reveal below can still fade it out.
-    */
     animation: board-hint-in 600ms var(--ease) 900ms backwards;
   }
 
@@ -248,20 +208,10 @@ const sizes = [
     }
   }
 
-  /*
-    The reveal, once a star is recognised: the star lifts off the board in the
-    accent colour, the other strokes dim, and the rest of the page fades. The
-    star then flies into the heading on /art (see PageTransitions.astro).
-  */
   :global(:root[data-starred]) .board {
     pointer-events: none;
   }
 
-  /*
-    The recognised star, lifted off the canvas into its own element so it can
-    carry a view-transition-name and fly into the heading on /art. It swells
-    and brightens for a moment first, so the recognition registers.
-  */
   :global(.lifted-star) {
     position: fixed;
     z-index: 3;
@@ -316,7 +266,6 @@ const sizes = [
     animation: drawkit-in var(--duration) var(--ease) both;
   }
 
-  /* `display: flex` above would otherwise override the hidden attribute. */
   .drawkit__panel[hidden] {
     display: none;
   }
@@ -378,7 +327,6 @@ const sizes = [
     border-radius: 50%;
   }
 
-  /* The ring sits outside the swatch so the colour itself stays readable. */
   .drawkit__btn[aria-pressed='true'] .drawkit__swatch {
     box-shadow:
       0 0 0 2px var(--bg-subtle),
@@ -389,7 +337,6 @@ const sizes = [
 <script>
   import { isStar } from '../lib/star';
 
-  /** Where a recognised star takes you. */
   const STAR_PAGE = '/art/';
 
   type Tool = 'pen' | 'marker' | 'highlighter' | 'eraser';
@@ -398,7 +345,6 @@ const sizes = [
     tool: Tool;
     colour: string;
     size: number;
-    /** Flat [x0, y0, x1, y1, …] in CSS pixels, relative to the viewport. */
     points: number[];
   }
 
@@ -415,7 +361,6 @@ const sizes = [
     yellow: '--draw-yellow',
   };
 
-  /** Line width per tool, as a multiple of the chosen size. */
   const WIDTH: Record<Tool, number> = { pen: 1, marker: 2.5, highlighter: 5, eraser: 5 };
 
   const TOOLS = new Set<Tool>(['pen', 'marker', 'highlighter', 'eraser']);
@@ -424,8 +369,6 @@ const sizes = [
   const ctx = canvas?.getContext('2d');
 
   if (canvas && ctx) {
-    // Finished strokes are baked onto an offscreen layer, so a frame during a
-    // drag costs one image copy plus the live stroke, not a full redraw.
     const layer = document.createElement('canvas');
     const lctx = layer.getContext('2d')!;
 
@@ -463,8 +406,6 @@ const sizes = [
         target.strokeStyle = '#000';
       } else {
         target.strokeStyle = palette[s.colour] || palette.ink;
-        // One path per stroke, so a highlighter doesn't darken where it crosses itself.
-        // Multiplied, so a caller can dim a stroke by lowering alpha first.
         if (s.tool === 'highlighter') target.globalAlpha *= 0.35;
       }
 
@@ -472,11 +413,8 @@ const sizes = [
       target.moveTo(p[0], p[1]);
 
       if (p.length === 2) {
-        // A click with no drag: a zero-length segment with a round cap is a dot.
         target.lineTo(p[0] + 0.01, p[1]);
       } else {
-        // Curve through the midpoints between samples, which smooths out the
-        // corners that raw pointer samples would leave.
         for (let i = 2; i < p.length - 2; i += 2) {
           target.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
         }
@@ -500,7 +438,6 @@ const sizes = [
       if (!frame) frame = requestAnimationFrame(render);
     }
 
-    /** Set during the star reveal: that stroke is lifted into an SVG, the rest dimmed. */
     let spotlight: Stroke | null = null;
 
     function rebuild() {
@@ -511,8 +448,6 @@ const sizes = [
         if (!spotlight) {
           drawStroke(lctx, s);
         } else if (s === spotlight) {
-          // Drawn by the lifted SVG instead; painting it here too would leave a
-          // ghost behind on the canvas as the star flies away.
           continue;
         } else {
           lctx.save();
@@ -525,7 +460,6 @@ const sizes = [
     }
 
     function resize() {
-      // Capped at 2: a 3x backing store quadruples memory for no visible gain here.
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.round(window.innerWidth * dpr);
       const h = Math.round(window.innerHeight * dpr);
@@ -540,7 +474,6 @@ const sizes = [
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(strokes));
       } catch {
-        /* storage full or blocked: the drawing still works, it just won't persist */
       }
     }
 
@@ -548,7 +481,6 @@ const sizes = [
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
         if (!Array.isArray(raw)) return [];
-        // Storage is outside our control, so keep only well-formed strokes.
         return raw.filter(
           (s): s is Stroke =>
             s &&
@@ -570,7 +502,6 @@ const sizes = [
       const p = current!.points;
       const dx = x - p[p.length - 2];
       const dy = y - p[p.length - 1];
-      // Skip sub-pixel jitter; it bloats storage and roughens the curve.
       if (dx * dx + dy * dy >= 1) p.push(round(x), round(y));
     }
 
@@ -591,7 +522,6 @@ const sizes = [
     let revealed = false;
     let lifted: SVGSVGElement | null = null;
 
-    /** The same smoothed path drawStroke() paints, as SVG path data. */
     function pathData(p: number[], ox: number, oy: number): string {
       const f = (n: number) => n.toFixed(1);
       let d = `M${f(p[0] - ox)} ${f(p[1] - oy)}`;
@@ -601,11 +531,6 @@ const sizes = [
       return `${d}L${f(p[p.length - 2] - ox)} ${f(p[p.length - 1] - oy)}`;
     }
 
-    /**
-     * Move the star off the canvas into a fixed SVG at exactly the same spot.
-     * Its box is square so it morphs into the square ★ on /art without
-     * stretching.
-     */
     function liftStar(star: Stroke) {
       const p = star.points;
       let minX = Infinity;
@@ -651,12 +576,9 @@ const sizes = [
       rebuild();
       document.documentElement.dataset.starred = '';
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Long enough for the swell to land, short enough to feel like a response.
       setTimeout(() => window.location.assign(STAR_PAGE), reduced ? 200 : 620);
     }
 
-    // Coming back with the browser's back button can restore this page from
-    // the bfcache mid-reveal; reset it so the board is usable again.
     window.addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
       revealed = false;
@@ -670,7 +592,6 @@ const sizes = [
     function undo() {
       const entry = undoStack.pop();
       if (entry?.kind === 'clear') strokes = entry.strokes;
-      // With no entry (e.g. after a reload), still let undo peel strokes off.
       else if (strokes.length) strokes.pop();
       else return;
       rebuild();
@@ -696,7 +617,6 @@ const sizes = [
 
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerId !== activePointer || !current) return;
-      // Coalesced events recover the samples the browser merged between frames.
       const samples = e.getCoalescedEvents?.() ?? [e];
       for (const s of samples.length ? samples : [e]) addPoint(s.clientX, s.clientY);
       schedule();
@@ -708,7 +628,6 @@ const sizes = [
       });
     }
 
-    // Redraw when the theme changes, so named colours pick up the new tokens.
     const onTheme = () => {
       readPalette();
       rebuild();
@@ -731,8 +650,6 @@ const sizes = [
     readPalette();
     resize();
 
-    /* ---- Panel ---- */
-
     const toggle = document.querySelector<HTMLButtonElement>('[data-toggle]')!;
     const panel = document.querySelector<HTMLElement>('[data-panel]')!;
 
@@ -750,7 +667,6 @@ const sizes = [
       }
     });
 
-    /** Mark one button in a group as pressed, and the rest as not. */
     function press(attr: string, value: string) {
       panel.querySelectorAll<HTMLButtonElement>(`[${attr}]`).forEach((b) => {
         b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value));
@@ -772,7 +688,6 @@ const sizes = [
       if (c && c in TOKENS) {
         colour = c;
         press('data-colour', c);
-        // Picking a colour while erasing means you want to draw again.
         if (tool === 'eraser') setTool('pen');
       }
       if (s) {

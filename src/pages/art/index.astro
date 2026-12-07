@@ -4,28 +4,8 @@ import PageTransitions from '../../components/PageTransitions.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { artHang, artMotion, getArt } from '../../lib/art';
 
-/*
-  The gallery. Reached by drawing a star on the homepage whiteboard, so it is
-  deliberately not in `nav`. The star you drew flies into the ★ beside the
-  heading (see PageTransitions.astro).
-
-  The page is the back of that whiteboard: each drawing is a print, taped up at its own
-  slight angle (from artHang, so it's stable across builds) and straightens
-  when you look at it. No captions and no click-through for now; the
-  per-drawing page is parked at art/_[...id].astro.
-
-  Adding a drawing: see src/content/art/_template.md. Its position on the wall
-  is the `order` field.
-*/
-
 const art = await getArt();
 
-/*
-  Two explicit columns rather than CSS columns, so wall order reads across:
-  1 top left, 2 top right, 3 under 1, and so on. Each column stacks its own
-  pieces at their natural heights. On narrow screens the columns dissolve
-  and `order` restores 1, 2, 3… in a single column.
-*/
 const columns = [0, 1].map((side) =>
   art.map((piece, i) => ({ piece, i })).filter(({ i }) => i % 2 === side),
 );
@@ -55,12 +35,6 @@ const columns = [0, 1].map((side) =>
             return (
               <li class="wall__item" style={`--tilt: ${tilt}deg; --tape-tilt: ${tape}deg; order: ${i}`}>
                 <figure class="pinned">
-                  {/*
-                    An animated piece is a <picture>: browsers that play
-                    animated AVIF and haven't asked for reduced motion get the
-                    animation; everyone else falls through to the still. No
-                    JavaScript involved.
-                  */}
                   <picture>
                     {motion && (
                       <source
@@ -99,7 +73,6 @@ const columns = [0, 1].map((side) =>
     gap: 0.3em;
   }
 
-  /* Square, so the drawn star lands in it without stretching. */
   .art__star {
     width: 0.62em;
     height: 0.62em;
@@ -112,14 +85,6 @@ const columns = [0, 1].map((side) =>
     color: var(--text-muted);
   }
 
-  /*
-    Narrow screens: one column. The two column lists step aside
-    (display: contents) so every piece is a direct flex child, and each
-    piece's inline `order` puts them back in wall order.
-    Wider: two side-by-side stacks. Drawings keep their own proportions and
-    nothing is cropped. Extra space between pieces leaves room for the tilt
-    and the tape poking out above each one.
-  */
   .wall {
     display: flex;
     flex-direction: column;
@@ -145,16 +110,10 @@ const columns = [0, 1].map((side) =>
   }
 
   .wall__item {
-    /* Tape sticks up above the paper; keep it clear of the piece above. */
     padding-top: var(--space-s);
     margin-bottom: var(--space-xl);
   }
 
-  /*
-    The print: the drawing on a sheet of paper with an even margin. The paper
-    carries the shadow and the tape, as a real print would; the drawing itself
-    is just ink on it.
-  */
   .pinned {
     position: relative;
     padding: var(--space-s);
@@ -175,11 +134,6 @@ const columns = [0, 1].map((side) =>
     background-color: var(--bg-subtle);
   }
 
-  /*
-    A strip of tape across the top edge, half on the paper and half on the
-    wall. Translucent so what's under it shows through, with torn ends cut by
-    the clip-path.
-  */
   .pinned::before {
     content: '';
     position: absolute;
@@ -200,7 +154,6 @@ const columns = [0, 1].map((side) =>
     );
   }
 
-  /* Looking at a piece straightens it. */
   .wall__item:hover .pinned {
     transform: rotate(0deg);
   }

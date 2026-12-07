@@ -3,21 +3,15 @@ import { Font } from 'astro:assets';
 import { site } from '../lib/site';
 
 interface Props {
-  /** Page title. Omit on the landing page to use the bare site name. */
   title?: string;
   description?: string;
-  /** `article` for project case studies, `website` otherwise. */
   ogType?: 'website' | 'article';
 }
 
 const { title, description = site.description, ogType = 'website' } = Astro.props;
 
-// `about — peicheng yue` on subpages, bare name on the landing page. Lowercase
-// throughout, including in the tab and in shared-link previews.
 const pageTitle = title ? `${title} — ${site.name}` : site.name;
 
-// Astro.site comes from `site` in astro.config.mjs. With `trailingSlash: 'always'`
-// the pathname already ends in a slash, matching the URL GitHub Pages serves.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
@@ -40,6 +34,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 <link rel="sitemap" href="/sitemap.xml" />
 
-{/* Self-hosted, downloaded at build time. Only the body face is preloaded. */}
 <Font cssVariable="--font-sans" preload />
 <Font cssVariable="--font-mono" />

@@ -11,7 +11,6 @@ stack:
   - Java
   - SQLite
   - PostgreSQL
-# Rendered beside the title on the project page, in order.
 links:
   - { label: 'try it', href: 'https://yuepeicheng.github.io/SmashLab/' }
   - { label: 'github', href: 'https://github.com/yuepeicheng/SmashLab' }
@@ -65,21 +64,3 @@ in the result.
 Plain HTML, CSS and JavaScript with no build step, served from GitHub Pages. A
 Spring Boot 3.2 / Java 17 API on Render, using JdbcTemplate rather than JPA.
 SQLite locally, PostgreSQL on Neon in production.
-
-<!--
-  INTERACTIVE SIMULATION — insertion point.
-
-  A small trajectory simulator would fit here: adjust launch speed and angle, see
-  the modelled flight path, compare it against a measured one.
-
-  To add it:
-    1. `npm i @astrojs/mdx` and add the integration in astro.config.mjs.
-    2. Rename this file to .md -> .mdx and widen the glob pattern in
-       src/content.config.ts to '**/*.{md,mdx}'. No schema or route change.
-    3. Build the simulator as a self-contained component and mount it here with
-       `client:visible`, so the JavaScript only loads for readers who scroll to
-       it and the rest of the site stays static.
-
-  Keeping it a comment for now means the page ships with no placeholder widget
-  and no unused JavaScript.
--->

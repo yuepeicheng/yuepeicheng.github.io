@@ -12,7 +12,6 @@ export async function getStaticPaths() {
     params: { id: piece.id },
     props: {
       piece,
-      // Gallery order: newer to the left, older to the right.
       newer: art[i - 1] ?? null,
       older: art[i + 1] ?? null,
     },
@@ -36,7 +35,6 @@ const hasNotes = Boolean(piece.body?.trim());
 
   <article class="shell">
     <figure class="piece">
-      {/* Same transition name as the thumbnail, so the browser morphs one into the other. */}
       <Image
         class="piece__image"
         src={image}
@@ -88,7 +86,6 @@ const hasNotes = Boolean(piece.body?.trim());
 <style>
   .piece__image {
     display: block;
-    /* Tall drawings fit the screen instead of making you scroll to see them whole. */
     width: auto;
     max-width: 100%;
     height: auto;
