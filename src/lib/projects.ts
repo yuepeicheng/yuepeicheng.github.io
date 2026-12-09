@@ -18,3 +18,16 @@ export async function getProjects(): Promise<Project[]> {
   const projects = await getCollection('projects', isVisible);
   return projects.sort(byRecency);
 }
+
+const demoFiles = import.meta.glob<string>(
+  '../content/projects/*.{mp4,webm,png,jpg,jpeg,gif,avif}',
+  { query: '?url', import: 'default', eager: true }
+);
+
+export function projectDemo(project: Project): { src: string; video: boolean } | null {
+  const { demo } = project.data;
+  if (!demo) return null;
+  const src = demoFiles[`../content/projects/${demo.slice(2)}`];
+  if (!src) throw new Error(`projects/${project.id}: demo file ${demo} not found in src/content/projects/`);
+  return { src, video: /\.(mp4|webm)$/.test(demo) };
+}

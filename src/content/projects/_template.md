@@ -20,6 +20,7 @@ featured: false # true pins it to the top of /projects
 order: 0 # tie-break within a year; higher sorts first
 stack: []
 links: [] # [{ label: 'repository', href: 'https://…' }] — shown beside the title
+# demo: ./my-project.mp4 # video or image next to this file; an empty box shows until it's set
 # updated: 2026-01-01   # optional; shown on the page and used as sitemap lastmod
 draft: true # visible in `astro dev`, excluded from the production build
 ---

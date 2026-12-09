@@ -24,6 +24,13 @@ const projects = defineCollection({
         })
       )
       .default([]),
+    demo: z
+      .string()
+      .regex(
+        /^\.\/[\w.-]+\.(mp4|webm|png|jpe?g|gif|avif)$/,
+        'demo must be a ./file (mp4, webm, png, jpg, gif, avif) next to the Markdown file'
+      )
+      .optional(),
     updated: z.coerce.date().optional(),
     draft: z.boolean().default(false),
   }),
