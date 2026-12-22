@@ -22,18 +22,23 @@ export const GET: APIRoute = async ({ site }) => {
     throw new Error('`site` must be set in astro.config.mjs to generate a sitemap.');
   }
 
+  // Projects live on /projects itself (old /projects/<id>/ URLs only redirect),
+  // so the index's lastmod is the most recent `updated` across them.
   const projects = await getProjects();
+  const updated = projects
+    .map((project) => project.data.updated)
+    .filter((date): date is Date => date instanceof Date)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
 
   const entries: SitemapEntry[] = [
     { path: '/' },
-    ...nav.map((item) => ({ path: item.href })),
+    ...nav.map((item) => ({
+      path: item.href,
+      lastmod: item.href === '/projects/' && updated ? isoDate(updated) : undefined,
+    })),
     { path: '/quotes/' },
     { path: '/art/' },
     { path: '/bucket-list/' },
-    ...projects.map((project) => ({
-      path: `/projects/${project.id}/`,
-      lastmod: project.data.updated ? isoDate(project.data.updated) : undefined,
-    })),
   ];
 
   const urls = entries

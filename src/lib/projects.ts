@@ -19,15 +19,31 @@ export async function getProjects(): Promise<Project[]> {
   return projects.sort(byRecency);
 }
 
-const demoFiles = import.meta.glob<string>(
-  '../content/projects/*.{mp4,webm,png,jpg,jpeg,gif,avif}',
-  { query: '?url', import: 'default', eager: true }
+const mediaFiles = import.meta.glob<string>(
+  '../content/projects/*.{mp4,webm,png,jpg,jpeg,gif,avif,vtt}',
+  // no-inline: small files (a .vtt especially) would otherwise become data: URIs,
+  // which some browsers refuse as a <track> source.
+  { query: '?url&no-inline', import: 'default', eager: true }
 );
 
-export function projectDemo(project: Project): { src: string; video: boolean } | null {
-  const { demo } = project.data;
+function mediaUrl(project: Project, file: string): string {
+  const src = mediaFiles[`../content/projects/${file.slice(2)}`];
+  if (!src) throw new Error(`projects/${project.id}: ${file} not found in src/content/projects/`);
+  return src;
+}
+
+export interface ProjectDemo {
+  src: string;
+  video: boolean;
+  captions?: string;
+}
+
+export function projectDemo(project: Project): ProjectDemo | null {
+  const { demo, captions } = project.data;
   if (!demo) return null;
-  const src = demoFiles[`../content/projects/${demo.slice(2)}`];
-  if (!src) throw new Error(`projects/${project.id}: demo file ${demo} not found in src/content/projects/`);
-  return { src, video: /\.(mp4|webm)$/.test(demo) };
+  return {
+    src: mediaUrl(project, demo),
+    video: /\.(mp4|webm)$/.test(demo),
+    captions: captions ? mediaUrl(project, captions) : undefined,
+  };
 }

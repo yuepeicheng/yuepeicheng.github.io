@@ -19,4 +19,6 @@ links:
       href: 'https://github.com/yuepeicheng/SmashLab/blob/main/Modeling-of-Badminton-Smashes-Yue.pdf',
     }
 demo: ./smashlab.mp4
+poster: ./smashlab-poster.jpg
+captions: ./smashlab.vtt
 ---

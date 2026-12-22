@@ -11,6 +11,7 @@ interface Quote {
 const quotes: Quote[] = [
   { text: 'If what you see is blue... then let it be blue, whether its an apple or a rabbit', source: 'Blue Period' },
   { text: 'Life is all sunshine and rainbows', source: 'unknown (meme)' },
+  { text: 'The time will pass anyway', source: 'Earl Nightingale' },
 ];
 
 const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for your site')}`;
@@ -22,7 +23,6 @@ const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for
 
     <div class="intro-row">
       <div class="intro-main">
-        <p class="intro">words i like</p>
         <button
           class="note-toggle"
           type="button"
@@ -78,10 +78,6 @@ const sendHref = `mailto:${site.email}?subject=${encodeURIComponent('a quote for
     display: flex;
     align-items: baseline;
     gap: var(--space-s);
-  }
-
-  .intro {
-    color: var(--text-muted);
   }
 
   .note-toggle {

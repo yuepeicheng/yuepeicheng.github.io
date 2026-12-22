@@ -1,0 +1,295 @@
+---
+import { getImage } from 'astro:assets';
+import { projectDemo, type Project } from '../lib/projects';
+import { linkAttrs } from '../lib/site';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, tagline, description, year, status, links, stack, poster } = project.data;
+const demo = projectDemo(project);
+const meta = [tagline, year, status].filter(Boolean).join(' · ');
+
+// 1408 = the full-size player's typical width at 2x; the thumbnail reuses it.
+// width/height give both videos the real aspect ratio before anything loads.
+const posterImage = poster ? await getImage({ src: poster, width: 1408, format: 'webp' }) : null;
+const size = poster ? { width: poster.width, height: poster.height } : {};
+const headingId = `${project.id}-title`;
+const playerId = `${project.id}-demo`;
+---
+
+<article class="project" id={project.id} aria-labelledby={headingId}>
+  <header class="project__header">
+    <h2 class="project__title" id={headingId}>{title}</h2>
+
+    {
+      links.length > 0 && (
+        <ul class="project__links">
+          {links.map((link) => (
+            <li>
+              <a class="label project__link" href={link.href} {...linkAttrs(link.href)}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </header>
+
+  <p class="label project__meta">{meta}</p>
+  <p class="project__description">{description}</p>
+
+  {stack.length > 0 && <p class="project__stack"><span class="label">stack</span> {stack.join(', ')}</p>}
+
+  {
+    demo && (
+      <button class="project__thumb" type="button" popovertarget={playerId} aria-label={`view the ${title} demo bigger`}>
+        {demo.video ? (
+          <video src={demo.src} poster={posterImage?.src} {...size} autoplay muted loop playsinline aria-hidden="true" />
+        ) : (
+          <img src={demo.src} alt="" {...size} />
+        )}
+        <span class="label project__expand" aria-hidden="true">
+          <svg class="project__expand-icon" viewBox="0 0 16 16">
+            <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </span>
+      </button>
+    )
+  }
+</article>
+
+{
+  demo && (
+    <div class="player" id={playerId} popover aria-label={`${title} demo`}>
+      <div class="player__bar">
+        <p class="label">{title}</p>
+        <button class="label player__close" type="button" popovertarget={playerId} popovertargetaction="hide">
+          close
+        </button>
+      </div>
+
+      {demo.video ? (
+        <video src={demo.src} poster={posterImage?.src} {...size} muted loop playsinline controls preload="none">
+          {demo.captions && <track kind="captions" src={demo.captions} srclang="en" label="steps" default />}
+        </video>
+      ) : (
+        <img src={demo.src} alt={`${title} demo`} {...size} />
+      )}
+    </div>
+  )
+}
+
+<script>
+  // The player is a native popover: opening, closing, Esc and click-outside
+  // need no script. This only starts the big video from the top when it opens
+  // and stops it when it closes, so nothing keeps decoding off screen.
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const player = event.target;
+      if (!(player instanceof HTMLElement) || !player.classList.contains('player')) return;
+      const video = player.querySelector('video');
+      if (!video) return;
+      if ((event as ToggleEvent).newState === 'open') {
+        video.currentTime = 0;
+        void video.play();
+      } else {
+        video.pause();
+      }
+    },
+    true
+  );
+</script>
+
+<style>
+  .project {
+    display: grid;
+    grid-template-columns: 1fr 10rem;
+    grid-template-areas:
+      'header thumb'
+      'meta meta'
+      'description description'
+      'stack stack';
+    column-gap: var(--space-m);
+  }
+
+  .project + .project {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (min-width: 40rem) {
+    .project {
+      grid-template-columns: 1fr 19rem;
+      grid-template-areas:
+        'header thumb'
+        'meta thumb'
+        'description thumb'
+        'stack thumb';
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: var(--space-l);
+    }
+  }
+
+  .project__header {
+    grid-area: header;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-m);
+  }
+
+  .project__title {
+    font-size: var(--step-2);
+  }
+
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-s);
+  }
+
+  .project__link {
+    border-bottom-color: var(--rule);
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .project__link:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .project__meta {
+    grid-area: meta;
+    margin-top: var(--space-2xs);
+  }
+
+  .project__description {
+    grid-area: description;
+    margin-top: var(--space-xs);
+    color: var(--text-muted);
+  }
+
+  .project__stack {
+    grid-area: stack;
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .project__stack .label {
+    margin-right: var(--space-xs);
+  }
+
+  .project__thumb {
+    grid-area: thumb;
+    align-self: start;
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background-color: var(--bg-subtle);
+    cursor: zoom-in;
+    transition: border-color var(--duration) var(--ease);
+  }
+
+  .project__thumb:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .project__thumb :is(video, img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .project__expand {
+    position: absolute;
+    right: var(--space-2xs);
+    bottom: var(--space-2xs);
+    display: flex;
+    padding: var(--space-2xs);
+    background-color: var(--bg);
+    color: var(--text);
+    opacity: 0.85;
+    transition: opacity var(--duration) var(--ease);
+  }
+
+  .project__thumb:hover .project__expand {
+    opacity: 1;
+  }
+
+  .project__expand-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+
+  .player {
+    /* the global margin reset would otherwise pin the popover top-left */
+    margin: auto;
+    width: min(100vw - 2 * var(--gutter), 72rem);
+    padding: var(--space-s);
+    border: 1px solid var(--rule);
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  .player:popover-open {
+    animation: player-in calc(var(--duration) * 1.5) var(--ease);
+  }
+
+  .player::backdrop {
+    background-color: var(--backdrop);
+  }
+
+  .player__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-s);
+  }
+
+  .player__close {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: none;
+    cursor: pointer;
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .player__close:hover {
+    color: var(--text);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .player :is(video, img) {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 2 * var(--space-3xl));
+    object-fit: contain;
+    background-color: var(--bg-subtle);
+  }
+
+  .player video::cue {
+    font-family: var(--font-family-sans);
+  }
+
+  @keyframes player-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-import ProjectRow from '../../components/ProjectRow.astro';
+import ProjectEntry from '../../components/ProjectEntry.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjects } from '../../lib/projects';
 
@@ -9,15 +9,13 @@ const projects = await getProjects();
 <BaseLayout title="projects">
   <div class="shell">
     <h1>projects</h1>
-    <p class="lede">each one has a longer write-up.</p>
-
     {
       projects.length > 0 ? (
-        <ul class="project-list">
+        <div class="project-list">
           {projects.map((project) => (
-            <ProjectRow project={project} />
+            <ProjectEntry project={project} />
           ))}
-        </ul>
+        </div>
       ) : (
         <p class="lede">nothing published yet.</p>
       )

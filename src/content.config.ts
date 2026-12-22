@@ -7,7 +7,7 @@ const projects = defineCollection({
     base: './src/content/projects',
     pattern: ['**/*.md', '!**/_*.md'],
   }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     tagline: z.string(),
     description: z.string(),
@@ -30,6 +30,11 @@ const projects = defineCollection({
         /^\.\/[\w.-]+\.(mp4|webm|png|jpe?g|gif|avif)$/,
         'demo must be a ./file (mp4, webm, png, jpg, gif, avif) next to the Markdown file'
       )
+      .optional(),
+    poster: image().optional(),
+    captions: z
+      .string()
+      .regex(/^\.\/[\w.-]+\.vtt$/, 'captions must be a ./file.vtt next to the Markdown file')
       .optional(),
     updated: z.coerce.date().optional(),
     draft: z.boolean().default(false),
