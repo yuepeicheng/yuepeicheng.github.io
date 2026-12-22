@@ -11,11 +11,11 @@ stack:
   - Java
   - SQLite
   - PostgreSQL
+url: https://yuepeicheng.github.io/SmashLab/
 links:
-  - { label: 'try it', href: 'https://yuepeicheng.github.io/SmashLab/' }
   - { label: 'github', href: 'https://github.com/yuepeicheng/SmashLab' }
   - {
-      label: 'research paper',
+      label: 'paper',
       href: 'https://github.com/yuepeicheng/SmashLab/blob/main/Modeling-of-Badminton-Smashes-Yue.pdf',
     }
 demo: ./smashlab.mp4

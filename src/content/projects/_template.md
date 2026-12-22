@@ -22,7 +22,9 @@ year: '2026' # a string, so "2025–2026" also works
 featured: false # true pins it to the top of /projects
 order: 0 # tie-break within a year; higher sorts first
 stack: []
-links: [] # [{ label: 'repository', href: 'https://…' }] — shown beside the title
+# url: https://…        # the live project; makes the title a link (with ↗)
+links: [] # [{ label: 'paper', href: 'https://…' }] — shown beside the title.
+#          # label 'github' renders as the GitHub logo; keep other labels to one word.
 # demo: ./my-project.mp4        # video or image next to this file; omit it and the block is text only
 # poster: ./my-project-poster.jpg # still shown before the video loads; also sets the box's aspect ratio
 # captions: ./my-project.vtt    # WebVTT track, on by default, that labels what the video is showing
